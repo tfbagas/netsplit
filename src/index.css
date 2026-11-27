@@ -1,0 +1,750 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Hanken Grotesk Variable", "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    font-family: "Hanken Grotesk Variable", "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --ns-canvas: #F4F5F7;
+    --ns-surface: #FFFFFF;
+    --ns-well: #EFF1F5;
+    --ns-obsidian: #141619;
+    --ns-cobalt: #0A21C0;
+    --ns-cobalt-dark: #2563EB;
+    --ns-navy: #050A44;
+    --ns-cobalt-tint: #EEF2FF;
+    --ns-slate: #475569;
+    --ns-silver: #B3B4BD;
+    --ns-emerald: #059669;
+    --ns-amber: #F59E0B;
+    --ns-crimson: #B23850;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --ns-canvas: #141619;
+    --ns-surface: #1D2028;
+    --ns-well: #151821;
+  }
+
+  html,
+  body {
+    overflow-x: clip;
+    font-family: "Hanken Grotesk Variable", "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]),
+  [role="switch"]:not([aria-disabled="true"]),
+  [role="slider"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0A21C0;
+    outline-offset: 2px;
+  }
+
+  .dark :focus-visible {
+    outline-color: #60A5FA;
+  }
+}
+
+.font-mono-tech {
+  font-family: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Architectural micro-dot canvas texture (1.8% Light / 2% Dark) */
+.ns-canvas-dots {
+  background-image: radial-gradient(rgba(20, 22, 25, 0.018) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.dark .ns-canvas-dots {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Hide horizontal scrollbar on touch carousels */
+.ns-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.ns-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Tactile press micro-interaction (60fps transform-only, 100ms) */
+.ns-press {
+  transition:
+    transform 100ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.ns-press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* High-contrast accessible disabled button state (WCAG AA compliant) */
+.ns-disabled-btn:disabled {
+  background-color: #E2E5EC;
+  color: #475569;
+  border-color: rgba(20, 22, 25, 0.08);
+  opacity: 1;
+}
+
+.dark .ns-disabled-btn:disabled {
+  background-color: #252A35;
+  color: #94A3B8;
+  border-color: rgba(255, 255, 255, 0.08);
+  opacity: 1;
+}
+
+/* Surface Level 2: Primary Bento Container (Palet #6 Mechanical & Floaty) */
+.ns-card {
+  background-color: #FFFFFF;
+  border: 1px solid rgba(20, 22, 25, 0.07);
+  box-shadow: 0 2px 10px -2px rgba(20, 22, 25, 0.04);
+}
+
+.dark .ns-card {
+  background-color: #1D2028;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.04),
+    0 4px 16px -4px rgba(0, 0, 0, 0.35);
+}
+
+/* Surface Level 4: Calibrated Inset Well (Inputs, Segmented Tracks, QR Stage) */
+.ns-well {
+  background-color: #EFF1F5;
+  border: 1px solid rgba(20, 22, 25, 0.07);
+  box-shadow: inset 0 1px 1.5px rgba(20, 22, 25, 0.045);
+}
+
+.dark .ns-well {
+  background-color: #151821;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+
+/* Cobalt-to-Midnight hero gradient */
+.ns-hero-gradient {
+  background: linear-gradient(135deg, #0A21C0 0%, #050A44 100%);
+}
+
+/* Layer 1: Single Primary Frosted Glass Capsule Track (Navbar Utama Only — Light & Dark Mode) */
+.ns-nav-glass-track {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: rgba(255, 255, 255, 0.56);
+  -webkit-backdrop-filter: blur(20px) saturate(190%) brightness(1.04);
+  backdrop-filter: blur(20px) saturate(190%) brightness(1.04);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+    inset 0 -1px 1px rgba(15, 23, 42, 0.08),
+    0 10px 28px -8px rgba(15, 23, 42, 0.14);
+}
+
+.dark .ns-nav-glass-track {
+  background: rgba(24, 28, 38, 0.62);
+  -webkit-backdrop-filter: blur(20px) saturate(185%);
+  backdrop-filter: blur(20px) saturate(185%);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.28),
+    inset 0 -1px 1px rgba(0, 0, 0, 0.35),
+    0 12px 30px -8px rgba(0, 0, 0, 0.5);
+}
+
+/* Layer 3 (Overlay Lens): Neutral Convex Crystal Lens (Zero Secondary backdrop-filter to avoid Chromium compositor conflict) */
+.ns-liquid-lens {
+  overflow: hidden;
+  border-radius: 9999px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.78) 0%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 255, 255, 0.52) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1.5px 1px #ffffff,
+    inset 0 -1px 1.5px rgba(15, 23, 42, 0.08),
+    0 4px 14px rgba(15, 23, 42, 0.12);
+  will-change: transform, width;
+}
+
+.dark .ns-liquid-lens {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(255, 255, 255, 0.06) 50%,
+    rgba(255, 255, 255, 0.15) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.36),
+    inset 0 -1px 1.5px rgba(0, 0, 0, 0.35),
+    0 6px 18px rgba(0, 0, 0, 0.4);
+}
+
+/* Concentric Outer Glass Rim (Pure Specular Bevel — No Nested backdrop-filter) */
+.ns-liquid-lens-rim {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.26) 0%,
+    rgba(255, 255, 255, 0.02) 48%,
+    rgba(255, 255, 255, 0.14) 100%
+  );
+}
+
+.dark .ns-liquid-lens-rim {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.16) 0%,
+    rgba(255, 255, 255, 0.02) 48%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+}
+
+/* Concentric Inner Lens Core (Pure Radial Specular Depth — No Nested backdrop-filter) */
+.ns-liquid-lens-core {
+  position: absolute;
+  inset: 4px;
+  border-radius: 9999px;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(
+    circle at 30% 25%,
+    rgba(255, 255, 255, 0.2) 0%,
+    rgba(255, 255, 255, 0.08) 55%,
+    rgba(255, 255, 255, 0.02) 100%
+  );
+}
+
+.dark .ns-liquid-lens-core {
+  background: radial-gradient(
+    circle at 30% 25%,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.04) 55%,
+    rgba(255, 255, 255, 0.01) 100%
+  );
+}
+
+/* Real DOM SVG feDisplacementMap + Convex Optical Magnification Layer
+   Idle renders razor-sharp 1:1 (filter: none, scale(1)) for zero text clipping;
+   engages authentic SVG feDisplacementMap refraction + 1.08x magnification when pressed or dragging. */
+.ns-liquid-lens-optics {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+  filter: none;
+  transform: scale(1);
+  transform-origin: center center;
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ns-liquid-pill-pressed .ns-liquid-lens-optics,
+.ns-liquid-pill-dragging .ns-liquid-lens-optics {
+  filter: url(#ios-liquid-lens);
+  transform: scale(1.08);
+}
+
+/* 1.5px Sharp Directional 135deg Neutral Specular Rim */
+.ns-liquid-lens::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.96) 0%,
+    rgba(255, 255, 255, 0.08) 46%,
+    rgba(255, 255, 255, 0.28) 72%,
+    rgba(255, 255, 255, 0.85) 100%
+  );
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+}
+
+.dark .ns-liquid-lens::before {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.08) 46%,
+    rgba(255, 255, 255, 0.22) 74%,
+    rgba(255, 255, 255, 0.5) 100%
+  );
+}
+
+.ns-liquid-pill-pressed {
+  transition:
+    transform 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms ease;
+  box-shadow:
+    inset 0 2px 1.5px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 3px rgba(56, 189, 248, 0.52),
+    inset 2px 0 3px rgba(10, 33, 192, 0.34),
+    inset -2px 0 3px rgba(168, 85, 247, 0.22),
+    0 10px 26px -4px rgba(10, 33, 192, 0.24);
+}
+
+.dark .ns-liquid-pill-pressed {
+  box-shadow:
+    inset 0 2px 1.5px rgba(255, 255, 255, 0.8),
+    inset 0 -2px 3px rgba(56, 189, 248, 0.48),
+    inset 2px 0 3px rgba(96, 165, 250, 0.38),
+    inset -2px 0 3px rgba(168, 85, 247, 0.26),
+    0 12px 30px -4px rgba(0, 0, 0, 0.58);
+}
+
+.ns-liquid-pill-dragging {
+  transition:
+    box-shadow 150ms ease,
+    width 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow:
+    inset 0 2px 1.5px rgba(255, 255, 255, 0.98),
+    inset 0 -2px 3px rgba(56, 189, 248, 0.54),
+    inset 2px 0 3px rgba(10, 33, 192, 0.36),
+    inset -2px 0 3px rgba(168, 85, 247, 0.24),
+    0 12px 28px -4px rgba(10, 33, 192, 0.26);
+}
+
+.dark .ns-liquid-pill-dragging {
+  box-shadow:
+    inset 0 2px 1.5px rgba(255, 255, 255, 0.84),
+    inset 0 -2px 3px rgba(56, 189, 248, 0.5),
+    inset 2px 0 3px rgba(96, 165, 250, 0.4),
+    inset -2px 0 3px rgba(168, 85, 247, 0.28),
+    0 14px 32px -4px rgba(0, 0, 0, 0.62);
+}
+
+.ns-liquid-pill-settling {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 160ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 150ms ease;
+}
+
+/* 45-degree hatched pattern for inactive 6-month trend bars */
+.ns-bar-hatch {
+  background-color: #ECEEF2;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    rgba(71, 85, 105, 0.24) 4px,
+    rgba(71, 85, 105, 0.24) 6px
+  );
+}
+
+.dark .ns-bar-hatch {
+  background-color: #252A35;
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 4px,
+    rgba(179, 180, 189, 0.18) 4px,
+    rgba(179, 180, 189, 0.18) 6px
+  );
+}
+
+/* Dual-Theme Split-Horizon Mechanical Reveal Intro Choreography (60fps GPU transform/opacity) */
+.ns-intro-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.ns-intro-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(20, 22, 25, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(20, 22, 25, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+@keyframes ns-horizon-expand {
+  from {
+    transform: scaleX(0);
+    opacity: 0.35;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes ns-node-pop {
+  from {
+    transform: rotate(45deg) scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: rotate(45deg) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes ns-reveal-up {
+  from {
+    transform: translate3d(0, 108%, 0);
+    opacity: 0;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes ns-reveal-down {
+  from {
+    transform: translate3d(0, -108%, 0);
+    opacity: 0;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes ns-vernier-tick-sweep-dark {
+  0% {
+    background-color: rgba(148, 163, 184, 0.22);
+    transform: scaleY(0.75);
+  }
+  50% {
+    background-color: #93C5FD;
+    transform: scaleY(1.18);
+  }
+  100% {
+    background-color: #60A5FA;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes ns-vernier-tick-sweep-light {
+  0% {
+    background-color: rgba(71, 85, 105, 0.2);
+    transform: scaleY(0.75);
+  }
+  50% {
+    background-color: #2563EB;
+    transform: scaleY(1.18);
+  }
+  100% {
+    background-color: #0A21C0;
+    transform: scaleY(1);
+  }
+}
+
+.ns-horizon-rule {
+  transform-origin: center center;
+  animation: ns-horizon-expand 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ns-horizon-node {
+  animation: ns-node-pop 320ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.ns-reveal-up {
+  animation: ns-reveal-up 420ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+
+.ns-reveal-down {
+  animation: ns-reveal-down 420ms cubic-bezier(0.22, 1, 0.36, 1) 180ms both;
+}
+
+.ns-vernier-tick-dark {
+  background-color: rgba(148, 163, 184, 0.22);
+  transform-origin: bottom center;
+  animation: ns-vernier-tick-sweep-dark 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ns-vernier-tick-light {
+  background-color: rgba(71, 85, 105, 0.2);
+  transform-origin: bottom center;
+  animation: ns-vernier-tick-sweep-light 260ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.ns-intro-overlay {
+  transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ns-intro-overlay-exit {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.ns-curtain-upper,
+.ns-curtain-lower,
+.ns-curtain-horizon {
+  transition:
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ns-intro-overlay-exit .ns-curtain-upper {
+  transform: translate3d(0, -22px, 0);
+  opacity: 0;
+}
+
+.ns-intro-overlay-exit .ns-curtain-lower {
+  transform: translate3d(0, 22px, 0);
+  opacity: 0;
+}
+
+.ns-intro-overlay-exit .ns-curtain-horizon {
+  transform: scaleX(0.82);
+  opacity: 0;
+}
+
+/* Soft 3s pulse for active LAN Host status dot */
+@keyframes ns-host-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.48;
+  }
+  70% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.ns-host-pulse {
+  animation: ns-host-pulse 3s ease-in-out infinite;
+}
+
+/* 100% Emerald celebration pulse on barcode completion */
+@keyframes ns-emerald-complete {
+  0% {
+    transform: scaleY(1);
+  }
+  45% {
+    transform: scaleY(1.1);
+  }
+  100% {
+    transform: scaleY(1);
+  }
+}
+
+.ns-emerald-complete {
+  animation: ns-emerald-complete 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Stacked Folder Card Tab Lift (220ms GPU transform) */
+.ns-folder-tab-1,
+.ns-folder-tab-2 {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.group\/folder:hover .ns-folder-tab-1,
+.group\/folder:focus-within .ns-folder-tab-1 {
+  transform: translate3d(0, -4px, 0);
+}
+
+.group\/folder:hover .ns-folder-tab-2,
+.group\/folder:focus-within .ns-folder-tab-2 {
+  transform: translate3d(0, -2px, 0);
+}
+
+/* Tab & Bento staggered entrance */
+@keyframes ns-tab-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ns-tab-enter {
+  animation: ns-tab-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Directional period switch slide + crossfade (±12px in 200ms) */
+@keyframes ns-period-next {
+  from {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ns-period-prev {
+  from {
+    opacity: 0;
+    transform: translate3d(-12px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.ns-period-next {
+  animation: ns-period-next 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.ns-period-prev {
+  animation: ns-period-prev 200ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Modal & Lightbox choreography (snappy 140ms backdrop / 180ms panel) */
+@keyframes ns-modal-backdrop {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ns-modal-panel {
+  from {
+    opacity: 0.01;
+    transform: scale(0.97) translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ns-qris-zoom {
+  from {
+    opacity: 0.01;
+    transform: scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.ns-modal-backdrop {
+  animation: ns-modal-backdrop 140ms ease-out both;
+}
+
+.ns-modal-panel {
+  animation: ns-modal-panel 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ns-qris-zoom {
+  animation: ns-qris-zoom 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Toast & sticky bar slide-in */
+@keyframes ns-toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.ns-toast-in {
+  animation: ns-toast-in 200ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Shared-layout critically damped fluid glide indicator */
+.ns-spring-pill {
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 160ms ease,
+    box-shadow 160ms ease;
+  will-change: transform, width;
+}
+
+/* GPU-only chart bar grow transition (scaleY, zero layout reflow) */
+.ns-bar-grow {
+  transform-origin: bottom center;
+  transform: scaleY(var(--bar-scale, 1));
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms ease;
+  will-change: transform;
+}
+
+/* Barcode tick wave transition (GPU transform + color) */
+.ns-barcode-tick {
+  transform-origin: center center;
+  transition:
+    background-color 200ms ease,
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

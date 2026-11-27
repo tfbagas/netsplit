@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Exact NetSplit split-wave geometric emblem centered in 66dp adaptive safe zone -->
+    <group
+        android:translateX="30"
+        android:translateY="30"
+        android:scaleX="1.5"
+        android:scaleY="1.5">
+        <path
+            android:pathData="M3.867,22.588 C-1.289,16.188 -1.289,6.4 3.867,0 M28.133,0 C33.289,6.4 33.289,16.188 28.133,22.588 M9.63,15.812 C7.659,13.365 7.659,9.224 9.63,6.776 M22.37,6.776 C24.341,9.224 24.341,13.365 22.37,15.812 M16,10.353 L16,32 M9.934,32 L22.066,32"
+            android:fillColor="#00000000"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="2.8"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M16,10.353 m-2.1,0 a2.1,2.1 0 1,0 4.2,0 a2.1,2.1 0 1,0 -4.2,0"
+            android:fillColor="#FFFFFF" />
+    </group>
+</vector>
