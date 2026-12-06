@@ -1,4 +1,11 @@
-import { AlertTriangle, Plus, Trash2, Upload, X } from 'lucide-react'
+import {
+  faFileImport,
+  faPlus,
+  faTrash,
+  faTriangleExclamation,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useDialogFocus } from '../hooks/useDialogFocus'
@@ -302,7 +309,7 @@ export function ImportMembersModal({
 
   return createPortal(
     <div
-      className="ns-modal-backdrop fixed inset-0 z-[70] flex items-center justify-center bg-[#141619]/70 p-2.5 backdrop-blur-xs sm:p-6"
+      className="ns-modal-backdrop fixed inset-0 z-[70] flex items-center justify-center bg-[#07152A]/85 p-2.5 sm:p-6"
       role="dialog"
       aria-modal="true"
       aria-labelledby="import-modal-title"
@@ -321,12 +328,12 @@ export function ImportMembersModal({
         className="ns-card ns-modal-panel flex max-h-[94vh] w-full max-w-[1100px] flex-col overflow-hidden rounded-[28px] shadow-2xl"
       >
         {/* Header (No eyebrow pill above H2) */}
-        <div className="flex items-start justify-between gap-4 border-b border-[#141619]/[0.06] px-5 pt-5 pb-4 sm:px-7 sm:pt-6 dark:border-white/[0.08]">
+        <div className="flex items-start justify-between gap-4 border-b border-[#0F172A]/[0.06] px-5 pt-5 pb-4 sm:px-7 sm:pt-6 dark:border-white/[0.08]">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2.5">
               <h2
                 id="import-modal-title"
-                className="text-xl font-extrabold tracking-tight text-[#141619] sm:text-2xl dark:text-white"
+                className="font-display text-2xl font-extrabold text-[#0F172A] sm:text-3xl dark:text-white"
               >
                 {t.importModal.title}
               </h2>
@@ -353,9 +360,9 @@ export function ImportMembersModal({
             }}
             disabled={isSaving}
             aria-label={t.importModal.closeAria}
-            className="ns-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EFF1F5] text-[#475569] hover:bg-[#E2E5EC] hover:text-[#141619] disabled:opacity-50 sm:h-10 sm:w-10 dark:bg-[#151821] dark:text-[#B3B4BD] dark:hover:text-white"
+            className="ns-press inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#EEF2F6] text-[#475569] hover:bg-[#E2E5EC] hover:text-[#0F172A] disabled:opacity-50 sm:h-10 sm:w-10 dark:bg-[#0F131B] dark:text-[#B3B4BD] dark:hover:text-white"
           >
-            <X className="h-4 w-4" aria-hidden="true" />
+            <FontAwesomeIcon icon={faXmark} className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -366,7 +373,11 @@ export function ImportMembersModal({
               role="alert"
               className="mb-4 flex items-start gap-2.5 rounded-2xl border border-[#B23850]/30 bg-[#FDF2F4] px-4 py-3 text-xs font-bold text-[#9F2B42] dark:border-[#F4728A]/30 dark:bg-[#2B171D] dark:text-[#FDA4AF]"
             >
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+              <FontAwesomeIcon
+                icon={faTriangleExclamation}
+                className="mt-0.5 h-4 w-4 shrink-0"
+                aria-hidden="true"
+              />
               <span>{errorMsg}</span>
             </div>
           )}
@@ -374,15 +385,15 @@ export function ImportMembersModal({
           {isParsing ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <div className="w-full max-w-md">
-                <p className="text-sm font-bold text-[#141619] dark:text-white">
+                <p className="text-sm font-bold text-[#0F172A] dark:text-white">
                   {progressLabel || t.importModal.processingFile}
                 </p>
                 <p className="mt-1 font-mono-tech text-xs text-[#475569] dark:text-[#B3B4BD]">
                   {fileName}
                 </p>
-                <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[#E2E5EC] dark:bg-[#252A35]">
+                <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[#DCE6F2] dark:bg-[#122846]">
                   <div
-                    className="h-full rounded-full bg-[#0A21C0] transition-all dark:bg-[#2563EB]"
+                    className="h-full rounded-full bg-[#0B3D91] transition-all dark:bg-[#00A3D9]"
                     style={{ width: `${Math.max(6, progress)}%` }}
                   />
                 </div>
@@ -400,15 +411,15 @@ export function ImportMembersModal({
                   const dropped = e.dataTransfer.files?.[0]
                   if (dropped) void handleFileChange(dropped)
                 }}
-                className="ns-well flex flex-col items-center justify-center rounded-[24px] border-2 border-dashed border-[#0A21C0]/25 px-6 py-12 text-center dark:border-[#60A5FA]/25"
+                className="ns-well flex flex-col items-center justify-center rounded-[24px] border-2 border-dashed border-[#0B3D91]/25 px-6 py-12 text-center dark:border-[#00A3D9]/30"
               >
-                <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#0A21C0] dark:bg-[#1E2952] dark:text-[#93C5FD]">
-                  <Upload className="h-6 w-6" aria-hidden="true" />
+                <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E6ECFB] text-[#0B3D91] dark:bg-[#122846] dark:text-[#00A3D9]">
+                  <FontAwesomeIcon icon={faFileImport} className="h-6 w-6" aria-hidden="true" />
                 </div>
-                <p className="mt-4 text-base font-extrabold text-[#141619] dark:text-white">
+                <p className="font-display mt-4 text-xl font-extrabold text-[#07152A] dark:text-white">
                   {t.importModal.dropTitle}
                 </p>
-                <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#B3B4BD]">
+                <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
                   {t.importModal.dropSub}
                 </p>
 
@@ -426,17 +437,17 @@ export function ImportMembersModal({
                 <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
                   <label
                     htmlFor="netsplit-import-file"
-                    className="ns-press inline-flex min-h-11 items-center gap-2 rounded-full bg-[#141619] px-6 text-xs font-bold text-white hover:bg-[#232730] dark:bg-white dark:text-[#141619]"
+                    className="ns-press inline-flex min-h-11 items-center gap-2 rounded-full bg-[#07152A] px-6 text-xs font-bold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
                   >
-                    <Upload className="h-4 w-4" aria-hidden="true" />
+                    <FontAwesomeIcon icon={faFileImport} className="h-3.5 w-3.5" aria-hidden="true" />
                     {t.importModal.pickFile}
                   </label>
                   <button
                     type="button"
                     onClick={addManualRow}
-                    className="ns-press inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#141619]/12 bg-white px-5 text-xs font-bold text-[#141619] hover:bg-[#ECEEF2] dark:border-white/15 dark:bg-[#1D2028] dark:text-white"
+                    className="ns-press inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#07152A]/12 bg-white px-5 text-xs font-semibold text-[#07152A] hover:bg-[#EEF6FF] dark:border-[#85CED1]/16 dark:bg-[#0E2038] dark:text-white"
                   >
-                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    <FontAwesomeIcon icon={faPlus} className="h-3.5 w-3.5" aria-hidden="true" />
                     {t.importModal.manualTable}
                   </button>
                 </div>
@@ -460,12 +471,12 @@ export function ImportMembersModal({
               {/* Staging Control Strip */}
               <div className="ns-well flex flex-col gap-3 rounded-2xl px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex flex-wrap items-center gap-3">
-                  <label className="inline-flex min-h-9 items-center gap-2.5 text-xs font-bold text-[#141619] dark:text-white">
+                  <label className="inline-flex min-h-9 items-center gap-2.5 text-xs font-bold text-[#0F172A] dark:text-white">
                     <input
                       type="checkbox"
                       checked={allSelected}
                       onChange={toggleSelectAll}
-                      className="h-4.5 w-4.5 rounded accent-[#141619] dark:accent-[#2563EB]"
+                      className="h-4.5 w-4.5 rounded accent-[#0F172A] dark:accent-[#2563EB]"
                     />
                     <span>
                       {t.importModal.selectAll} ({selectedRows.length} / {rows.length}{' '}
@@ -490,7 +501,7 @@ export function ImportMembersModal({
                     className="inline-flex items-center gap-3 text-right"
                   >
                     <span className="text-left sm:text-right">
-                      <span className="block text-xs font-bold text-[#141619] dark:text-white">
+                      <span className="block text-xs font-bold text-[#0F172A] dark:text-white">
                         {t.importModal.includeInstTitle}
                       </span>
                       <span className="block text-[10.5px] font-medium text-[#475569] dark:text-[#B3B4BD]">
@@ -501,8 +512,8 @@ export function ImportMembersModal({
                       aria-hidden="true"
                       className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
                         includeInstitution
-                          ? 'bg-[#0A21C0] dark:bg-[#2563EB] dark:ring-1 dark:ring-inset dark:ring-white/15'
-                          : 'bg-[#CBD5E1] dark:bg-[#334155]'
+                          ? 'bg-[#0B3D91] dark:bg-[#00A3D9]'
+                          : 'bg-[#CBD5E1] dark:bg-[#1B3556]'
                       }`}
                     >
                       <span
@@ -518,7 +529,7 @@ export function ImportMembersModal({
                       <button
                         type="button"
                         onClick={() => setShowRawPreview((v) => !v)}
-                        className="inline-flex h-9 items-center rounded-full border border-[#141619]/10 bg-white px-3 text-[11px] font-bold text-[#475569] hover:text-[#141619] dark:border-white/12 dark:bg-[#1D2028] dark:text-[#CBD5E1]"
+                        className="inline-flex h-9 items-center rounded-full border border-[#0F172A]/10 bg-white px-3 text-[11px] font-bold text-[#475569] hover:text-[#0F172A] dark:border-white/12 dark:bg-[#151A23] dark:text-[#CBD5E1]"
                       >
                         {showRawPreview ? t.importModal.hideRaw : t.importModal.showRaw}
                       </button>
@@ -526,7 +537,7 @@ export function ImportMembersModal({
                     <button
                       type="button"
                       onClick={resetUploader}
-                      className="inline-flex h-9 items-center rounded-full border border-[#141619]/10 bg-white px-3 text-[11px] font-bold text-[#475569] hover:text-[#141619] dark:border-white/12 dark:bg-[#1D2028] dark:text-[#CBD5E1]"
+                      className="inline-flex h-9 items-center rounded-full border border-[#0F172A]/10 bg-white px-3 text-[11px] font-bold text-[#475569] hover:text-[#0F172A] dark:border-white/12 dark:bg-[#151A23] dark:text-[#CBD5E1]"
                     >
                       {t.importModal.changeFile}
                     </button>
@@ -538,7 +549,7 @@ export function ImportMembersModal({
                 <div className="ns-well grid grid-cols-1 gap-4 rounded-2xl p-3.5 md:grid-cols-2">
                   {parseResult.previewDataUrl && (
                     <div>
-                      <p className="mb-1.5 text-xs font-bold text-[#141619] dark:text-white">
+                      <p className="mb-1.5 text-xs font-bold text-[#0F172A] dark:text-white">
                         {t.importModal.rawImageTitle}
                       </p>
                       <img
@@ -546,16 +557,16 @@ export function ImportMembersModal({
                         alt={t.importModal.rawImageTitle}
                         width={600}
                         height={400}
-                        className="max-h-48 w-auto rounded-xl border border-[#141619]/10 object-contain"
+                        className="max-h-48 w-auto rounded-xl border border-[#0F172A]/10 object-contain"
                       />
                     </div>
                   )}
                   {parseResult.rawText && (
                     <div>
-                      <p className="mb-1.5 text-xs font-bold text-[#141619] dark:text-white">
+                      <p className="mb-1.5 text-xs font-bold text-[#0F172A] dark:text-white">
                         {t.importModal.rawTextTitle}
                       </p>
-                      <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-xl bg-white p-3 font-mono-tech text-[11px] text-[#141619] dark:bg-[#1D2028] dark:text-[#CBD5E1]">
+                      <pre className="max-h-48 overflow-auto whitespace-pre-wrap rounded-xl bg-white p-3 font-mono-tech text-[11px] text-[#0F172A] dark:bg-[#151A23] dark:text-[#CBD5E1]">
                         {parseResult.rawText}
                       </pre>
                     </div>
@@ -564,10 +575,10 @@ export function ImportMembersModal({
               )}
 
               {/* Single Hairline Spreadsheet Table Container */}
-              <div className="overflow-hidden rounded-2xl border border-[#141619]/10 dark:border-white/10">
+              <div className="overflow-hidden rounded-2xl border border-[#0F172A]/10 dark:border-white/10">
                 {/* Desktop Column Headers */}
                 <div
-                  className={`hidden gap-2.5 border-b border-[#141619]/[0.06] bg-[#FAFBFD] px-3 py-2 text-[10.5px] font-bold tracking-[0.05em] text-[#475569] uppercase md:grid dark:border-white/[0.08] dark:bg-white/[0.02] dark:text-[#94A3B8] ${gridColsClass}`}
+                  className={`hidden gap-2.5 border-b border-[#0F172A]/[0.06] bg-[#F8FAFC] px-3 py-2 text-[10.5px] font-bold tracking-[0.05em] text-[#475569] uppercase md:grid dark:border-white/[0.08] dark:bg-white/[0.02] dark:text-[#94A3B8] ${gridColsClass}`}
                 >
                   <span className="text-center">{t.importModal.colSelect}</span>
                   <span>{t.importModal.colName}</span>
@@ -578,7 +589,7 @@ export function ImportMembersModal({
                 </div>
 
                 {/* Hairline Divided Staging Rows */}
-                <div className="divide-y divide-[#141619]/[0.06] dark:divide-white/[0.07]">
+                <div className="divide-y divide-[#0F172A]/[0.06] dark:divide-white/[0.07]">
                   {rows.map((row) => {
                     const dupReason = duplicateReasons.get(row.tempId)
                     const isDup = Boolean(dupReason)
@@ -589,8 +600,8 @@ export function ImportMembersModal({
                           isDup
                             ? 'bg-[#FDF2F4]/65 dark:bg-[#2B171D]/45'
                             : row.selected
-                              ? 'bg-white dark:bg-[#1D2028]'
-                              : 'bg-[#FAFBFD] opacity-65 dark:bg-[#151821]/60'
+                              ? 'bg-white dark:bg-[#151A23]'
+                              : 'bg-[#F8FAFC] opacity-65 dark:bg-[#0F131B]/60'
                         } ${gridColsClass}`}
                       >
                         <div className="flex items-center justify-between md:justify-center">
@@ -599,7 +610,7 @@ export function ImportMembersModal({
                             checked={row.selected}
                             onChange={(e) => updateRow(row.tempId, { selected: e.target.checked })}
                             aria-label={`${language === 'en' ? 'Select' : 'Pilih'} ${row.fullName || ''}`}
-                            className="h-4.5 w-4.5 rounded accent-[#141619] dark:accent-[#2563EB]"
+                            className="h-4.5 w-4.5 rounded accent-[#0F172A] dark:accent-[#2563EB]"
                           />
                           <span className="md:hidden">
                             {isDup ? (
@@ -611,7 +622,7 @@ export function ImportMembersModal({
                                 • {t.importModal.statusReady}
                               </span>
                             ) : (
-                              <span className="inline-flex rounded-md bg-[#EFF1F5] px-2 py-0.5 text-[11px] font-semibold text-[#475569] dark:bg-[#252A35] dark:text-[#94A3B8]">
+                              <span className="inline-flex rounded-md bg-[#EEF2F6] px-2 py-0.5 text-[11px] font-semibold text-[#475569] dark:bg-[#1E2634] dark:text-[#94A3B8]">
                                 {t.importModal.statusSkipped}
                               </span>
                             )}
@@ -624,7 +635,7 @@ export function ImportMembersModal({
                           placeholder={t.importModal.placeholderName}
                           aria-label={t.importModal.colName}
                           onChange={(e) => updateRow(row.tempId, { fullName: e.target.value })}
-                          className="h-9 w-full rounded-lg border border-[#141619]/8 bg-[#FAFBFD] px-2.5 text-sm font-bold text-[#141619] focus:bg-white dark:border-white/10 dark:bg-[#151821] dark:text-white dark:focus:bg-[#1D2028]"
+                          className="h-9 w-full rounded-lg border border-[#0F172A]/8 bg-[#F8FAFC] px-2.5 text-sm font-bold text-[#0F172A] focus:bg-white dark:border-white/10 dark:bg-[#0F131B] dark:text-white dark:focus:bg-[#151A23]"
                         />
 
                         {includeInstitution && (
@@ -636,7 +647,7 @@ export function ImportMembersModal({
                             onChange={(e) =>
                               updateRow(row.tempId, { divisionOrRoom: e.target.value })
                             }
-                            className="h-9 w-full rounded-lg border border-[#141619]/8 bg-[#FAFBFD] px-2.5 text-xs font-medium text-[#475569] focus:bg-white dark:border-white/10 dark:bg-[#151821] dark:text-[#CBD5E1] dark:focus:bg-[#1D2028]"
+                            className="h-9 w-full rounded-lg border border-[#0F172A]/8 bg-[#F8FAFC] px-2.5 text-xs font-medium text-[#475569] focus:bg-white dark:border-white/10 dark:bg-[#0F131B] dark:text-[#CBD5E1] dark:focus:bg-[#151A23]"
                           />
                         )}
 
@@ -649,7 +660,7 @@ export function ImportMembersModal({
                           onBlur={(e) =>
                             updateRow(row.tempId, { whatsapp: normalizeWhatsapp(e.target.value) })
                           }
-                          className="h-9 w-full rounded-lg border border-[#141619]/8 bg-[#FAFBFD] px-2.5 font-mono-tech text-xs text-[#141619] focus:bg-white dark:border-white/10 dark:bg-[#151821] dark:text-white dark:focus:bg-[#1D2028]"
+                          className="h-9 w-full rounded-lg border border-[#0F172A]/8 bg-[#F8FAFC] px-2.5 font-mono-tech text-xs text-[#0F172A] focus:bg-white dark:border-white/10 dark:bg-[#0F131B] dark:text-white dark:focus:bg-[#151A23]"
                         />
 
                         <div className="hidden md:block">
@@ -673,7 +684,7 @@ export function ImportMembersModal({
                               {t.importModal.statusReady}
                             </span>
                           ) : (
-                            <span className="inline-flex rounded-md bg-[#EFF1F5] px-2 py-0.5 text-[11px] font-semibold text-[#475569] dark:bg-[#252A35] dark:text-[#94A3B8]">
+                            <span className="inline-flex rounded-md bg-[#EEF2F6] px-2 py-0.5 text-[11px] font-semibold text-[#475569] dark:bg-[#1E2634] dark:text-[#94A3B8]">
                               {t.importModal.statusSkipped}
                             </span>
                           )}
@@ -686,7 +697,7 @@ export function ImportMembersModal({
                             aria-label={`${t.importModal.removeRowAria} ${row.fullName || ''}`}
                             className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#475569] hover:bg-[#FDF2F4] hover:text-[#B23850] dark:text-[#94A3B8] dark:hover:bg-[#2B171D] dark:hover:text-[#FDA4AF]"
                           >
-                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                            <FontAwesomeIcon icon={faTrash} className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>
                         </div>
                       </div>
@@ -695,11 +706,11 @@ export function ImportMembersModal({
                 </div>
 
                 {/* Integrated Add Row Footer Strip */}
-                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#141619]/[0.06] bg-[#FAFBFD] px-3 py-2.5 dark:border-white/[0.08] dark:bg-white/[0.02]">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#0F172A]/[0.06] bg-[#F8FAFC] px-3 py-2.5 dark:border-white/[0.08] dark:bg-white/[0.02]">
                   <button
                     type="button"
                     onClick={addManualRow}
-                    className="ns-press inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#EEF2FF] px-3.5 text-xs font-bold text-[#0A21C0] hover:bg-[#E0E7FF] dark:bg-[#1E2952] dark:text-[#93C5FD]"
+                    className="ns-press inline-flex min-h-9 items-center gap-1.5 rounded-full bg-[#E6ECFB] px-3.5 text-xs font-bold text-[#0B3D91] hover:bg-[#D5E1FA] dark:bg-[#122846] dark:text-[#00A3D9]"
                   >
                     {t.importModal.addManualRow}
                   </button>
@@ -713,7 +724,7 @@ export function ImportMembersModal({
         </div>
 
         {/* Footer */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#141619]/[0.06] px-5 py-4 sm:px-7 dark:border-white/[0.08]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#0F172A]/[0.06] px-5 py-4 sm:px-7 dark:border-white/[0.08]">
           <p className="text-xs font-medium text-[#475569] dark:text-[#B3B4BD]">
             {selectedInvalidCount > 0 ? (
               <span className="font-bold text-[#B23850] dark:text-[#FDA4AF]">
@@ -738,7 +749,7 @@ export function ImportMembersModal({
                 }
               }}
               disabled={isSaving}
-              className="ns-press inline-flex min-h-11 items-center rounded-full border border-[#141619]/12 bg-white px-5 text-xs font-bold text-[#141619] hover:bg-[#F4F5F7] disabled:opacity-50 dark:border-white/15 dark:bg-[#141619] dark:text-white"
+              className="ns-press inline-flex min-h-11 items-center rounded-full border border-[#07152A]/12 bg-white px-5 text-xs font-bold text-[#07152A] hover:bg-[#EEF6FF] disabled:opacity-50 dark:border-[#85CED1]/16 dark:bg-[#0A1A30] dark:text-white"
             >
               {t.importModal.cancel}
             </button>
@@ -748,7 +759,7 @@ export function ImportMembersModal({
               disabled={
                 isParsing || isSaving || selectedRows.length === 0 || selectedInvalidCount > 0
               }
-              className="ns-press ns-disabled-btn inline-flex min-h-11 items-center rounded-full bg-[#141619] px-6 text-xs font-bold text-white hover:bg-[#232730] dark:bg-white dark:text-[#141619]"
+              className="ns-press ns-disabled-btn inline-flex min-h-11 items-center rounded-full bg-[#07152A] px-6 text-xs font-bold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
             >
               {isSaving
                 ? t.importModal.saving

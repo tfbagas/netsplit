@@ -25,7 +25,7 @@ export async function compressImageToDataUrl(
 
     const canvas = document.createElement('canvas')
     const ctx = canvas.getContext('2d')
-    if (!ctx) throw new Error('Canvas tidak tersedia di browser ini.')
+    if (!ctx) throw new Error('Browser tidak mendukung pengolahan gambar.')
 
     if (squareCrop) {
       const size = Math.min(maxWidth, maxHeight)

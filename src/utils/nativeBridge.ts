@@ -140,8 +140,8 @@ export async function saveOrShareFile(
 
 /**
  * Sync Android 16 edge-to-edge status bar icon contrast with active NetSplit theme.
- * - Light mode: Style.Light (dark icons on #F4F5F7)
- * - Dark mode: Style.Dark (light icons on #141619)
+ * - Light mode: Style.Light (dark icons on #F4F6FA)
+ * - Dark mode: Style.Dark (light icons on #0B0E14)
  */
 export async function syncNativeStatusBar(theme: 'light' | 'dark'): Promise<void> {
   if (!Capacitor.isNativePlatform()) return
@@ -162,7 +162,7 @@ export async function syncNativeStatusBar(theme: 'light' | 'dark'): Promise<void
 
   try {
     await StatusBar.setBackgroundColor({
-      color: theme === 'dark' ? '#141619' : '#F4F5F7',
+      color: theme === 'dark' ? '#07152A' : '#F4F7FA',
     })
   } catch {
     // Ignored on Android 15+/16 edge-to-edge

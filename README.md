@@ -6,8 +6,8 @@ Offline-first Wi-Fi bill splitter and shared cashbook for web, Windows desktop, 
 
 Prebuilt Android APK installers are published on the [GitHub Releases](https://github.com/tfbagas/netsplit/releases) page (not in GitHub Packages).
 
-- Latest release: [NetSplit v1.0.0](https://github.com/tfbagas/netsplit/releases/tag/v1.0.0)
-- Direct Android APK: [NetSplit-v1.0-Android16.apk](https://github.com/tfbagas/netsplit/releases/download/v1.0.0/NetSplit-v1.0-Android16.apk)
+- Latest release: [NetSplit v1.1.0](https://github.com/tfbagas/netsplit/releases/tag/v1.1.0)
+- Direct Android APK: [NetSplit-v1.1.0-Android16.apk](https://github.com/tfbagas/netsplit/releases/download/v1.1.0/NetSplit-v1.1.0-Android16.apk)
 
 ## Core Features
 

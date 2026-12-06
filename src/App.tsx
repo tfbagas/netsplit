@@ -1,4 +1,5 @@
-import { AlertTriangle, X } from 'lucide-react'
+import { faTriangleExclamation, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AppEntryIntro } from './components/AppEntryIntro'
 import { CashLedgerView } from './components/CashLedgerView'
@@ -192,7 +193,7 @@ export default function App() {
       setLoadError(
         err instanceof Error
           ? err.message
-          : 'Gagal membaca database lokal (IndexedDB). Periksa izin penyimpanan browser Anda.',
+          : 'Gagal membaca penyimpanan lokal perangkat. Periksa izin penyimpanan browser Anda.',
       )
     } finally {
       setLoading(false)
@@ -246,7 +247,7 @@ export default function App() {
         setLoadError(
           err instanceof Error
             ? err.message
-            : 'Gagal membaca database lokal (IndexedDB). Periksa izin penyimpanan browser Anda.',
+            : 'Gagal membaca penyimpanan lokal perangkat. Periksa izin penyimpanan browser Anda.',
         )
       } finally {
         if (!cancelled) setLoading(false)
@@ -640,23 +641,13 @@ export default function App() {
   }
 
   return (
-    <div className="ns-canvas-dots relative min-h-dvh bg-[#F4F5F7] text-[#141619] transition-colors dark:bg-[#141619] dark:text-[#F8FAFC]">
-      {/* Global SVG Optical Lens Displacement Filter for Apple iOS 26 Liquid Glass */}
+    <div className="relative min-h-dvh bg-[#F4F7FA] text-[#07152A] transition-colors dark:bg-[#07152A] dark:text-[#F8FAFC]">
+      {/* Global SVG Optical Lens Displacement Filter for Apple iOS Liquid Glass Navbar */}
       <LiquidGlassDefs />
-
-      {/* Background Watermark NETSPLIT at 3% opacity */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 flex items-center justify-center overflow-hidden select-none"
-      >
-        <span className="text-[19vw] leading-none font-extrabold tracking-[0.06em] text-[#141619] opacity-[0.03] dark:text-white dark:opacity-[0.03]">
-          NETSPLIT
-        </span>
-      </div>
 
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[110] focus:rounded-full focus:bg-[#0A21C0] focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[110] focus:rounded-full focus:bg-[#0B3D91] focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white dark:focus:bg-[#00A3D9] dark:focus:text-[#07152A]"
       >
         {language === 'en' ? 'Skip to main content' : 'Langsung ke konten utama'}
       </a>
@@ -710,16 +701,16 @@ export default function App() {
         <div
           key={toast}
           role="status"
-          className="ns-toast-in fixed right-4 bottom-24 z-40 flex max-w-sm items-center gap-2.5 rounded-full bg-[#141619] py-2.5 pr-2.5 pl-4 text-xs font-bold text-white shadow-xl lg:bottom-6 dark:bg-white dark:text-[#141619]"
+          className="ns-toast-in fixed right-4 bottom-24 z-40 flex max-w-sm items-center gap-2.5 rounded-full bg-[#07152A] py-2 pr-2 pl-4 text-xs font-medium text-white shadow-xl lg:bottom-6 dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A]"
         >
           <span className="truncate">{toast}</span>
           <button
             type="button"
             onClick={() => setToast('')}
             aria-label={t.toasts.closeToastAria}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 dark:bg-black/10 dark:hover:bg-black/20"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/15 hover:bg-white/25 dark:bg-[#07152A]/12 dark:hover:bg-[#07152A]/20"
           >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            <FontAwesomeIcon icon={faXmark} className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       )}
@@ -727,29 +718,28 @@ export default function App() {
       {/* Main Content Container */}
       <main
         id="main-content"
-        className="relative z-10 mx-auto max-w-[1360px] px-4 pt-3 pb-24 sm:px-6 lg:px-10 lg:pb-12"
+        className="relative z-10 mx-auto max-w-[1360px] px-3.5 pt-2 pb-28 sm:px-6 lg:px-10 lg:pt-3 lg:pb-12"
       >
         {loading ? (
-          <div role="status" className="ns-card rounded-[24px] px-6 py-16 text-center">
-            <p className="text-sm font-bold text-[#475569] dark:text-[#B3B4BD]">
+          <div role="status" className="ns-card rounded-[22px] px-6 py-16 text-center">
+            <p className="text-sm font-medium text-[#475569] dark:text-[#94A3B8]">
               {language === 'en' ? 'Loading ledger...' : 'Memuat pembukuan...'}
             </p>
           </div>
         ) : loadError ? (
           <div
             role="alert"
-            className="rounded-[24px] border border-[#B23850]/30 bg-[#FDF2F4] p-6 dark:border-[#F4728A]/30 dark:bg-[#2B171D]"
+            className="ns-alert-danger rounded-[22px] p-6"
           >
             <div className="flex items-start gap-3">
-              <AlertTriangle
-                className="mt-0.5 h-5 w-5 shrink-0 text-[#B23850] dark:text-[#FDA4AF]"
-                aria-hidden="true"
-              />
+              <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/85 text-[#DC2626] dark:bg-[#07152A]/60 dark:text-[#F87171]">
+                <FontAwesomeIcon icon={faTriangleExclamation} className="h-4 w-4" aria-hidden="true" />
+              </span>
               <div>
-                <h2 className="text-base font-extrabold text-[#9F2B42] dark:text-[#FDA4AF]">
+                <h2 className="font-display text-xl font-extrabold text-[#B91C1C] dark:text-[#FCA5A5]">
                   {language === 'en' ? 'Failed to Load Local Data' : 'Gagal Memuat Data Lokal'}
                 </h2>
-                <p className="mt-1 text-xs font-medium text-[#9F2B42]/85 dark:text-[#FECDD3]">
+                <p className="mt-1 text-xs font-normal text-[#991B1B] dark:text-[#FECACA]">
                   {loadError}
                 </p>
                 <button
@@ -758,7 +748,7 @@ export default function App() {
                     setLoading(true)
                     void loadAllData()
                   }}
-                  className="ns-press mt-4 inline-flex min-h-11 items-center rounded-full bg-[#B23850] px-5 text-xs font-bold text-white hover:bg-[#992B41]"
+                  className="ns-press mt-4 inline-flex min-h-10 items-center rounded-full bg-[#DC2626] px-5 text-xs font-semibold text-white hover:bg-[#B91C1C]"
                 >
                   {language === 'en' ? 'Retry' : 'Coba Muat Ulang'}
                 </button>

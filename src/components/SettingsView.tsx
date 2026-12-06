@@ -1,21 +1,29 @@
 import {
-  AlertTriangle,
-  Camera,
-  Check,
-  Copy,
-  Download,
-  Keyboard,
-  Maximize2,
-  Minus,
-  Play,
-  Plus,
-  QrCode,
-  RotateCcw,
-  Trash2,
-  Upload,
-  User,
-  X,
-} from 'lucide-react'
+  faBell,
+  faCalendarDays,
+  faCamera,
+  faCheck,
+  faCoins,
+  faCommentDots,
+  faCopy,
+  faDatabase,
+  faDownload,
+  faExpand,
+  faFileImport,
+  faGlobe,
+  faKeyboard,
+  faMinus,
+  faMoon,
+  faPlay,
+  faPlus,
+  faQrcode,
+  faRotateLeft,
+  faTrash,
+  faTriangleExclamation,
+  faUser,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -111,12 +119,10 @@ export function SettingsView({
   } | null>(null)
   const [restoring, setRestoring] = useState(false)
 
-  // Delete All Members confirmation modal
   const [deleteAllModalOpen, setDeleteAllModalOpen] = useState(false)
   const [deleteAllConfirmText, setDeleteAllConfirmText] = useState('')
   const [deletingAll, setDeletingAll] = useState(false)
 
-  // Factory Reset confirmation modal
   const [resetModalOpen, setResetModalOpen] = useState(false)
   const [resetAckChecked, setResetAckChecked] = useState(false)
   const [resetConfirmText, setResetConfirmText] = useState('')
@@ -321,9 +327,7 @@ export function SettingsView({
         dialogTitle: fileName,
       })
       setBackupMessage(
-        isEn
-          ? `Backup downloaded (${fileName}).`
-          : `Backup berhasil diunduh (${fileName}).`,
+        isEn ? `Backup downloaded (${fileName}).` : `Backup berhasil diunduh (${fileName}).`,
       )
     } catch (err) {
       setBackupError(
@@ -414,8 +418,8 @@ export function SettingsView({
     waTemplate || DEFAULT_WA_TEMPLATE,
     {
       nama: 'Nahda',
-      bulan: 'November 2026',
-      nominal: '25.000',
+      bulan: 'Desember 2026',
+      nominal: '8.000',
       jatuhTempo: previewDueDate,
       rekening: paymentInfo.trim() || `(${t.settings.notConfigured})`,
     },
@@ -427,17 +431,15 @@ export function SettingsView({
 
   const switchTrackClass = (checked: boolean) =>
     `relative inline-flex h-7 w-12 shrink-0 items-center rounded-full transition-colors ${
-      checked
-        ? 'bg-[#0A21C0] dark:bg-[#2563EB] dark:ring-1 dark:ring-inset dark:ring-white/15'
-        : 'bg-[#CBD5E1] dark:bg-[#334155]'
+      checked ? 'bg-[#0B3D91] dark:bg-[#00A3D9]' : 'bg-[#CBD5E1] dark:bg-[#1B3556]'
     }`
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-28 lg:pb-10">
       {formError && (
         <div
           role="alert"
-          className="ns-toast-in flex items-center justify-between gap-3 rounded-2xl border border-[#B23850]/30 bg-[#FDF2F4] px-4 py-3 text-xs font-bold text-[#9F2B42] dark:border-[#F4728A]/30 dark:bg-[#2B171D] dark:text-[#FDA4AF]"
+          className="ns-alert-danger ns-toast-in flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-xs font-medium text-[#B91C1C] dark:text-[#FCA5A5]"
         >
           <span>{formError}</span>
           <button
@@ -446,92 +448,56 @@ export function SettingsView({
             aria-label={isEn ? 'Dismiss message' : 'Tutup pesan'}
             className="inline-flex h-8 w-8 items-center justify-center rounded-full hover:bg-black/5 dark:hover:bg-white/10"
           >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            <FontAwesomeIcon icon={faXmark} className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       )}
 
-      {/* 4-CONTAINER CONSOLIDATED SETTINGS BENTO (2 Left, 2 Right) */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* LEFT COLUMN */}
-        <div className="space-y-5 lg:col-span-6">
-          {/* CONTAINER 1: PROFIL & TAMPILAN */}
-          <section className="ns-card rounded-[24px] p-5 sm:p-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 sm:flex-nowrap">
-              <div className="flex min-w-0 items-center gap-3.5">
-                {profilePhotoDataUrl ? (
-                  <img
-                    src={profilePhotoDataUrl}
-                    alt={adminName || (isEn ? 'Manager' : 'Pengelola')}
-                    width={56}
-                    height={56}
-                    className="h-14 w-14 shrink-0 rounded-full border border-[#141619]/10 object-cover dark:border-white/15"
-                  />
-                ) : (
-                  <div
-                    aria-hidden="true"
-                    className="ns-well flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-dashed border-[#141619]/20 text-[#475569] dark:border-white/20 dark:text-[#B3B4BD]"
-                  >
-                    <User className="h-5 w-5" />
-                  </div>
-                )}
-
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-base font-extrabold text-[#141619] dark:text-white">
-                      {t.settings.profileTitle}
-                    </h2>
-                    {autoSavedPulse && (
-                      <span className="ns-toast-in inline-flex items-center gap-1 rounded-md bg-[#ECFDF5] px-2 py-0.5 text-[10.5px] font-bold text-[#047857] dark:bg-[#132A22] dark:text-[#34D399]">
-                        <Check className="h-3 w-3" aria-hidden="true" />
-                        {t.settings.autoSaved}
-                      </span>
-                    )}
-                  </div>
-                  <p className="mt-0.5 text-xs font-medium text-[#475569] dark:text-[#B3B4BD]">
-                    {t.settings.profileSub}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex shrink-0 items-center gap-2">
-                <input
-                  ref={photoInputRef}
-                  id="settings-profile-photo-input"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  className="sr-only"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0]
-                    if (f) void handlePickProfilePhoto(f)
-                  }}
-                />
-                <label
-                  htmlFor="settings-profile-photo-input"
-                  className="ns-press inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-[#141619] px-4 text-xs font-bold whitespace-nowrap text-white hover:bg-[#232730] sm:min-h-10 dark:bg-white dark:text-[#141619]"
-                >
-                  <Camera className="h-3.5 w-3.5" aria-hidden="true" />
-                  {photoBusy ? '...' : t.settings.changePhoto}
-                </label>
-
-                {profilePhotoDataUrl && (
-                  <button
-                    type="button"
-                    disabled={photoBusy}
-                    onClick={() => void handleRemoveProfilePhoto()}
-                    className="ns-press inline-flex min-h-11 items-center rounded-full border border-[#141619]/12 bg-white px-3.5 text-xs font-bold text-[#475569] hover:text-[#B23850] sm:min-h-10 dark:border-white/15 dark:bg-[#141619] dark:text-[#B3B4BD]"
-                  >
-                    {t.settings.removePhoto}
-                  </button>
-                )}
-              </div>
-            </div>
-
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-4">
-              <label
-                htmlFor="settings-greeting-name"
-                className="shrink-0 text-xs font-bold text-[#475569] sm:w-28 dark:text-[#B3B4BD]"
+      {/* TOP PROFILE CARD */}
+      <section className="ns-card rounded-[22px] p-4 sm:p-5">
+        <div className="flex flex-col gap-3.5 md:flex-row md:items-center md:justify-between">
+          <div className="flex min-w-0 items-center gap-3.5">
+            {profilePhotoDataUrl ? (
+              <img
+                src={profilePhotoDataUrl}
+                alt={adminName || (isEn ? 'Manager' : 'Pengelola')}
+                width={56}
+                height={56}
+                className="h-14 w-14 shrink-0 rounded-2xl border border-[#07152A]/10 object-cover shadow-2xs dark:border-[#85CED1]/18"
+              />
+            ) : (
+              <div
+                aria-hidden="true"
+                className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#E6ECFB] text-[#0B3D91] dark:bg-[#122846] dark:text-[#00A3D9]"
               >
+                <FontAwesomeIcon icon={faUser} className="h-6 w-6" />
+              </div>
+            )}
+
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="font-display truncate text-2xl font-extrabold text-[#07152A] dark:text-white">
+                  {adminName.trim() || DEFAULT_ADMIN_NAME}
+                </h2>
+                <span className="rounded-full bg-[#E6ECFB] px-2.5 py-0.5 text-[11px] font-medium text-[#0B3D91] dark:bg-[#122846] dark:text-[#00A3D9]">
+                  {isEn ? 'WiFi Manager' : 'Pengelola WiFi'}
+                </span>
+                {autoSavedPulse && (
+                  <span className="ns-toast-in inline-flex items-center gap-1 rounded-full bg-[#059669]/12 px-2.5 py-0.5 text-[11px] font-semibold text-[#059669] dark:bg-[#10B981]/15 dark:text-[#10B981]">
+                    <FontAwesomeIcon icon={faCheck} className="h-3 w-3" aria-hidden="true" />
+                    {t.settings.autoSaved}
+                  </span>
+                )}
+              </div>
+              <p className="mt-0.5 text-xs font-normal text-[#475569] dark:text-[#94A3B8]">
+                {t.settings.profileSub}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex min-w-[160px] flex-1 items-center md:flex-none">
+              <label htmlFor="settings-greeting-name" className="sr-only">
                 {t.settings.greetingNameLabel}
               </label>
               <input
@@ -541,25 +507,70 @@ export function SettingsView({
                 placeholder="Bagas"
                 onChange={(e) => setAdminName(e.target.value)}
                 onBlur={() => void persistAll()}
-                className="ns-well min-h-11 flex-1 rounded-xl px-3.5 text-sm font-bold text-[#141619] dark:text-white"
+                className="ns-well h-10 w-full rounded-xl px-3 text-xs font-medium text-[#07152A] md:w-40 dark:text-white"
               />
             </div>
 
-            {/* Hairline Divider: Appearance & Language */}
-            <div className="mt-5 space-y-3.5 border-t border-[#141619]/[0.07] pt-5 dark:border-white/[0.08]">
-              <h3 className="text-[11px] font-bold tracking-[0.06em] text-[#475569] uppercase dark:text-[#94A3B8]">
-                {t.settings.appearanceTitle}
-              </h3>
+            <input
+              ref={photoInputRef}
+              id="settings-profile-photo-input"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="sr-only"
+              onChange={(e) => {
+                const f = e.target.files?.[0]
+                if (f) void handlePickProfilePhoto(f)
+              }}
+            />
+            <label
+              htmlFor="settings-profile-photo-input"
+              className="ns-press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full bg-[#07152A] px-3.5 text-xs font-semibold whitespace-nowrap text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
+            >
+              <FontAwesomeIcon icon={faCamera} className="h-3.5 w-3.5" aria-hidden="true" />
+              {photoBusy ? '...' : t.settings.changePhoto}
+            </label>
 
+            {profilePhotoDataUrl && (
+              <button
+                type="button"
+                disabled={photoBusy}
+                onClick={() => void handleRemoveProfilePhoto()}
+                className="ns-press inline-flex h-10 items-center rounded-full border border-[#07152A]/12 bg-white px-3.5 text-xs font-medium text-[#475569] hover:text-[#DC2626] dark:border-[#85CED1]/16 dark:bg-[#0A1A30] dark:text-[#94A3B8] dark:hover:text-[#F87171]"
+              >
+                {t.settings.removePhoto}
+              </button>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* MAIN 2-COLUMN SETTINGS LAYOUT */}
+      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-12">
+        {/* LEFT COLUMN (lg:col-span-7): 4 CLEAN GROUPED CARDS WITH LAPIS/RIVIERA/CYAN SOLID ICONS */}
+        <div className="space-y-4 lg:col-span-7">
+          {/* GROUP 1: APPEARANCE & LANGUAGE */}
+          <section className="space-y-1.5">
+            <h3 className="font-sans px-1.5 text-[11px] font-medium tracking-[0.06em] text-[#475569] uppercase dark:text-[#94A3B8]">
+              {t.settings.appearanceTitle}
+            </h3>
+            <div className="ns-card divide-y divide-[#07152A]/[0.07] overflow-hidden rounded-[20px] dark:divide-[#85CED1]/[0.10]">
               {/* Language Switch */}
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <p className="text-xs font-bold text-[#141619] dark:text-white">
-                  {t.settings.appLanguage}
-                </p>
+              <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#E6ECFB] text-[#0B3D91] dark:bg-[#122846] dark:text-[#00A3D9]"
+                  >
+                    <FontAwesomeIcon icon={faGlobe} className="h-4 w-4" />
+                  </span>
+                  <p className="text-sm font-medium text-[#07152A] dark:text-white">
+                    {t.settings.appLanguage}
+                  </p>
+                </div>
                 <div className="ns-well relative grid grid-cols-2 rounded-full p-1">
                   <span
                     aria-hidden="true"
-                    className="ns-spring-pill pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-[#141619] dark:bg-white"
+                    className="ns-spring-pill pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-[#07152A] dark:bg-[#00A3D9]"
                     style={{
                       transform:
                         language === 'en' ? 'translate3d(100%, 0, 0)' : 'translate3d(0, 0, 0)',
@@ -576,10 +587,10 @@ export function SettingsView({
                       type="button"
                       aria-pressed={language === opt.code}
                       onClick={() => onChangeLanguage(opt.code)}
-                      className={`relative z-10 min-h-9 rounded-full px-3.5 text-xs font-bold transition-colors sm:min-h-8 ${
+                      className={`relative z-10 min-h-8 rounded-full px-3 text-xs transition-colors ${
                         language === opt.code
-                          ? 'text-white dark:text-[#141619]'
-                          : 'text-[#475569] hover:text-[#141619] dark:text-[#B3B4BD] dark:hover:text-white'
+                          ? 'font-semibold text-white dark:font-bold dark:text-[#07152A]'
+                          : 'font-normal text-[#475569] hover:text-[#07152A] dark:text-[#94A3B8] dark:hover:text-white'
                       }`}
                     >
                       {opt.label}
@@ -589,10 +600,18 @@ export function SettingsView({
               </div>
 
               {/* Dark Mode Toggle */}
-              <div className="flex items-center justify-between gap-3 border-t border-[#141619]/[0.06] pt-3 dark:border-white/[0.07]">
-                <p className="text-xs font-bold text-[#141619] dark:text-white">
-                  {t.settings.darkModeLabel}
-                </p>
+              <div className="flex items-center justify-between gap-2.5 px-4 py-2.5">
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#ECF5F7] text-[#1F6AA6] dark:bg-[#122846] dark:text-[#00A3D9]"
+                  >
+                    <FontAwesomeIcon icon={faMoon} className="h-4 w-4" />
+                  </span>
+                  <p className="text-sm font-medium text-[#07152A] dark:text-white">
+                    {t.settings.darkModeLabel}
+                  </p>
+                </div>
                 <button
                   type="button"
                   role="switch"
@@ -603,7 +622,7 @@ export function SettingsView({
                 >
                   <span aria-hidden="true" className={switchTrackClass(theme === 'dark')}>
                     <span
-                      className={`inline-block h-5 w-5 rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                      className={`inline-block h-5 w-5 rounded-full bg-white shadow-2xs transition-transform duration-200 ${
                         theme === 'dark' ? 'translate-x-6' : 'translate-x-1'
                       }`}
                     />
@@ -611,18 +630,26 @@ export function SettingsView({
                 </button>
               </div>
 
-              {/* Startup Intro Toggle + Replay Button */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#141619]/[0.06] pt-3 dark:border-white/[0.07]">
-                <p className="text-xs font-bold text-[#141619] dark:text-white">
-                  {t.settings.introToggleLabel}
-                </p>
-                <div className="flex items-center gap-2.5">
+              {/* Startup Intro Toggle + Replay */}
+              <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-2.5">
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#E6ECFB] text-[#0B3D91] dark:bg-[#122846] dark:text-[#00A3D9]"
+                  >
+                    <FontAwesomeIcon icon={faPlay} className="h-3.5 w-3.5" />
+                  </span>
+                  <p className="text-sm font-medium text-[#07152A] dark:text-white">
+                    {t.settings.introToggleLabel}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={onReplayIntro}
-                    className="ns-press inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#EEF2FF] px-3.5 text-[11.5px] font-bold text-[#0A21C0] hover:bg-[#E0E7FF] sm:min-h-9 dark:bg-[#1E2952] dark:text-[#93C5FD]"
+                    className="ns-press inline-flex h-8 items-center gap-1.5 rounded-full bg-[#E6ECFB] px-3 text-[11px] font-medium text-[#0B3D91] hover:bg-[#D5E1FA] dark:bg-[#122846] dark:text-[#00A3D9] dark:hover:bg-[#173256]"
                   >
-                    <Play className="h-3 w-3" aria-hidden="true" />
+                    <FontAwesomeIcon icon={faPlay} className="h-2.5 w-2.5" aria-hidden="true" />
                     {t.settings.replayIntro}
                   </button>
                   <button
@@ -639,7 +666,7 @@ export function SettingsView({
                   >
                     <span aria-hidden="true" className={switchTrackClass(introEnabled)}>
                       <span
-                        className={`inline-block h-5 w-5 rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                        className={`inline-block h-5 w-5 rounded-full bg-white shadow-2xs transition-transform duration-200 ${
                           introEnabled ? 'translate-x-6' : 'translate-x-1'
                         }`}
                       />
@@ -650,18 +677,25 @@ export function SettingsView({
             </div>
           </section>
 
-          {/* CONTAINER 2: ATURAN TAGIHAN & TEMPLATE WHATSAPP */}
-          <section className="ns-card rounded-[24px] p-5 sm:p-6">
-            <h2 className="text-base font-extrabold text-[#141619] dark:text-white">
-              {t.settings.billingRulesTitle}
-            </h2>
-
-            <div className="mt-4 space-y-3.5">
-              {/* Toggle Due Reminder */}
-              <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-bold text-[#141619] dark:text-white">
-                  {t.settings.dueReminderLabel}
-                </p>
+          {/* GROUP 2: BILLING RULES */}
+          <section className="space-y-1.5">
+            <h3 className="font-sans px-1.5 text-[11px] font-medium tracking-[0.06em] text-[#475569] uppercase dark:text-[#94A3B8]">
+              {isEn ? 'Billing Rules' : 'Aturan Tagihan'}
+            </h3>
+            <div className="ns-card divide-y divide-[#07152A]/[0.07] overflow-hidden rounded-[20px] dark:divide-[#85CED1]/[0.10]">
+              {/* Due Reminder Toggle */}
+              <div className="flex items-center justify-between gap-2.5 px-4 py-2.5">
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#ECF5F7] text-[#1F6AA6] dark:bg-[#122846] dark:text-[#00A3D9]"
+                  >
+                    <FontAwesomeIcon icon={faBell} className="h-4 w-4" />
+                  </span>
+                  <p className="text-sm font-medium text-[#07152A] dark:text-white">
+                    {t.settings.dueReminderLabel}
+                  </p>
+                </div>
                 <button
                   type="button"
                   role="switch"
@@ -676,7 +710,7 @@ export function SettingsView({
                 >
                   <span aria-hidden="true" className={switchTrackClass(dueReminderEnabled)}>
                     <span
-                      className={`inline-block h-5 w-5 rounded-full bg-white shadow-xs transition-transform duration-200 ${
+                      className={`inline-block h-5 w-5 rounded-full bg-white shadow-2xs transition-transform duration-200 ${
                         dueReminderEnabled ? 'translate-x-6' : 'translate-x-1'
                       }`}
                     />
@@ -684,13 +718,21 @@ export function SettingsView({
                 </button>
               </div>
 
-              {/* Stepper Default Due Day */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#141619]/[0.06] pt-3 dark:border-white/[0.07]">
-                <p className="text-xs font-bold text-[#141619] dark:text-white">
-                  {t.settings.defaultDueLabel}
-                </p>
+              {/* Default Due Day Stepper */}
+              <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#E6ECFB] text-[#0B3D91] dark:bg-[#122846] dark:text-[#00A3D9]"
+                  >
+                    <FontAwesomeIcon icon={faCalendarDays} className="h-4 w-4" />
+                  </span>
+                  <p className="text-sm font-medium text-[#07152A] dark:text-white">
+                    {t.settings.defaultDueLabel}
+                  </p>
+                </div>
 
-                <div className="inline-flex items-center gap-1 rounded-full bg-[#EEF2FF] p-1 dark:bg-[#1E2952]">
+                <div className="inline-flex items-center gap-1 rounded-full bg-[#EEF6FF] p-1 dark:bg-[#0A1A30]">
                   <button
                     type="button"
                     aria-label={isEn ? 'Decrease default due day' : 'Kurangi tanggal jatuh tempo'}
@@ -699,11 +741,11 @@ export function SettingsView({
                       setDefaultDueDay(next)
                       void persistAll({ defaultDueDay: next })
                     }}
-                    className="ns-press inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0A21C0] shadow-2xs hover:bg-[#F4F5F7] sm:h-8 sm:w-8 dark:bg-[#141619] dark:text-[#93C5FD]"
+                    className="ns-press relative inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#0B3D91] shadow-2xs after:absolute after:-inset-1 hover:bg-[#ECF5F7] dark:bg-[#122846] dark:text-[#00A3D9]"
                   >
-                    <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <FontAwesomeIcon icon={faMinus} className="h-3 w-3" aria-hidden="true" />
                   </button>
-                  <span className="px-3 text-xs font-extrabold tabular-nums text-[#0A21C0] dark:text-[#93C5FD]">
+                  <span className="px-2.5 text-xs font-semibold tabular-nums text-[#0B3D91] dark:text-[#00A3D9]">
                     {t.settings.dueDayPrefix} {defaultDueDay} {t.settings.dueEveryMonth}
                   </span>
                   <button
@@ -714,22 +756,30 @@ export function SettingsView({
                       setDefaultDueDay(next)
                       void persistAll({ defaultDueDay: next })
                     }}
-                    className="ns-press inline-flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#0A21C0] shadow-2xs hover:bg-[#F4F5F7] sm:h-8 sm:w-8 dark:bg-[#141619] dark:text-[#93C5FD]"
+                    className="ns-press relative inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#0B3D91] shadow-2xs after:absolute after:-inset-1 hover:bg-[#ECF5F7] dark:bg-[#122846] dark:text-[#00A3D9]"
                   >
-                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    <FontAwesomeIcon icon={faPlus} className="h-3 w-3" aria-hidden="true" />
                   </button>
                 </div>
               </div>
 
               {/* Rounding Step */}
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#141619]/[0.06] pt-3 dark:border-white/[0.07]">
-                <p className="text-xs font-bold text-[#141619] dark:text-white">
-                  {t.settings.roundingLabel}
-                </p>
+              <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#ECF5F7] text-[#1F6AA6] dark:bg-[#122846] dark:text-[#00A3D9]"
+                  >
+                    <FontAwesomeIcon icon={faCoins} className="h-4 w-4" />
+                  </span>
+                  <p className="text-sm font-medium text-[#07152A] dark:text-white">
+                    {t.settings.roundingLabel}
+                  </p>
+                </div>
                 <div className="ns-well relative grid grid-cols-3 rounded-full p-1">
                   <span
                     aria-hidden="true"
-                    className="ns-spring-pill pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-full bg-[#141619] dark:bg-white"
+                    className="ns-spring-pill pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-full bg-[#07152A] dark:bg-[#00A3D9]"
                     style={{ transform: `translate3d(${roundingIndex * 100}%, 0, 0)` }}
                   />
                   {([0, 500, 1000] as RoundingStep[]).map((step) => (
@@ -738,38 +788,47 @@ export function SettingsView({
                       type="button"
                       aria-pressed={currentRounding === step}
                       onClick={() => void onUpdateRoundingStep(step)}
-                      className={`relative z-10 min-h-9 rounded-full px-3 text-xs font-bold tabular-nums transition-colors sm:min-h-8 ${
+                      className={`relative z-10 min-h-8 rounded-full px-2.5 text-xs tabular-nums transition-colors ${
                         currentRounding === step
-                          ? 'text-white dark:text-[#141619]'
-                          : 'text-[#475569] hover:text-[#141619] dark:text-[#B3B4BD] dark:hover:text-white'
+                          ? 'font-semibold text-white dark:font-bold dark:text-[#07152A]'
+                          : 'font-normal text-[#475569] hover:text-[#07152A] dark:text-[#94A3B8] dark:hover:text-white'
                       }`}
                     >
-                      {step === 0
-                        ? isEn
-                          ? 'None'
-                          : 'Tanpa'
-                        : `Rp ${formatNumberId(step)}`}
+                      {step === 0 ? (isEn ? 'None' : 'Tanpa') : `Rp ${formatNumberId(step)}`}
                     </button>
                   ))}
                 </div>
               </div>
             </div>
+          </section>
 
-            {/* Hairline Divider: Template Pesan WhatsApp */}
-            <div className="mt-5 border-t border-[#141619]/[0.07] pt-5 dark:border-white/[0.08]">
+          {/* GROUP 3: WHATSAPP REMINDER TEMPLATE */}
+          <section className="space-y-1.5">
+            <h3 className="font-sans px-1.5 text-[11px] font-medium tracking-[0.06em] text-[#475569] uppercase dark:text-[#94A3B8]">
+              {t.settings.waTemplateTitle}
+            </h3>
+            <div className="ns-card overflow-hidden rounded-[20px] p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-extrabold text-[#141619] dark:text-white">
-                  {t.settings.waTemplateTitle}
-                </h3>
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#E6ECFB] text-[#0B3D91] dark:bg-[#122846] dark:text-[#00A3D9]"
+                  >
+                    <FontAwesomeIcon icon={faCommentDots} className="h-4 w-4" />
+                  </span>
+                  <p className="text-sm font-medium text-[#07152A] dark:text-white">
+                    {t.settings.waTemplateTitle}
+                  </p>
+                </div>
                 <button
                   type="button"
                   onClick={() => {
                     setWaTemplate(DEFAULT_WA_TEMPLATE)
                     void persistAll({ waTemplate: DEFAULT_WA_TEMPLATE })
                   }}
-                  className="ns-press inline-flex min-h-9 items-center gap-1 rounded-full px-2.5 text-[11px] font-bold text-[#0A21C0] hover:bg-[#EEF2FF] dark:text-[#60A5FA] dark:hover:bg-[#1E2952]"
+                  className="ns-press inline-flex h-8 items-center gap-1.5 rounded-full bg-[#E6ECFB] px-3 text-[11px] font-medium text-[#0B3D91] hover:bg-[#D5E1FA] dark:bg-[#122846] dark:text-[#00A3D9]"
                 >
-                  <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                  <FontAwesomeIcon icon={faRotateLeft} className="h-3 w-3" aria-hidden="true" />
                   {t.settings.resetTemplate}
                 </button>
               </div>
@@ -780,7 +839,7 @@ export function SettingsView({
                     key={token}
                     type="button"
                     onClick={() => insertVariable(token)}
-                    className="ns-press font-mono-tech inline-flex min-h-8 items-center rounded-md bg-[#EEF2FF] px-2.5 py-1 text-[11px] text-[#0A21C0] hover:bg-[#E0E7FF] dark:bg-[#1E2952] dark:text-[#93C5FD]"
+                    className="ns-press font-mono-tech inline-flex min-h-7 items-center rounded-lg bg-[#E6ECFB] px-2.5 py-0.5 text-[11px] text-[#0B3D91] hover:bg-[#D5E1FA] dark:bg-[#122846] dark:text-[#00A3D9]"
                   >
                     {token}
                   </button>
@@ -797,310 +856,147 @@ export function SettingsView({
                 value={waTemplate}
                 onChange={(e) => setWaTemplate(e.target.value)}
                 onBlur={() => void persistAll()}
-                className="ns-well mt-3 w-full rounded-xl p-3.5 text-xs leading-relaxed font-medium text-[#141619] dark:text-white"
+                className="ns-well mt-2.5 w-full rounded-xl p-3 text-xs leading-relaxed font-normal text-[#07152A] dark:text-white"
               />
 
-              <div className="mt-3 rounded-xl border border-[#10B981]/25 bg-[#ECFDF5] p-3.5 dark:border-[#34D399]/25 dark:bg-[#132A22]">
-                <p className="text-[10px] font-extrabold tracking-[0.06em] text-[#047857] uppercase dark:text-[#34D399]">
+              <div className="ns-card-riviera mt-2.5 rounded-xl p-3">
+                <p className="text-[10px] font-semibold tracking-[0.06em] text-[#059669] uppercase dark:text-[#10B981]">
                   {t.settings.waPreviewLabel}
                 </p>
-                <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed font-medium text-[#065F46] dark:text-[#A7F3D0]">
+                <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed font-normal text-[#07152A] dark:text-[#E2E8F0]">
                   {previewMessage}
                 </p>
               </div>
             </div>
           </section>
-        </div>
 
-        {/* RIGHT COLUMN */}
-        <div className="space-y-5 lg:col-span-6">
-          {/* CONTAINER 3: REKENING & QRIS (STACKED FOLDER WITH HOVER LIFT + VIEWFINDER BRACKETS) */}
-          <section className="ns-card rounded-[24px] p-5 sm:p-6">
-            <div className="flex items-center justify-between gap-2">
-              <h2 className="text-base font-extrabold text-[#141619] dark:text-white">
-                {t.settings.paymentCardTitle}
-              </h2>
-              <button
-                type="button"
-                onClick={() => {
-                  if (editingAccount) {
-                    void persistAll()
-                  }
-                  setEditingAccount((v) => !v)
-                }}
-                className="ns-press inline-flex min-h-9 items-center rounded-full px-3 text-xs font-bold text-[#0A21C0] hover:bg-[#EEF2FF] dark:text-[#60A5FA] dark:hover:bg-[#1E2952]"
-              >
-                {editingAccount ? t.settings.doneEditAccount : t.settings.editAccount}
-              </button>
-            </div>
-
-            {editingAccount && (
-              <div className="ns-modal-panel mt-3 flex gap-2">
-                <label htmlFor="settings-payment-account" className="sr-only">
-                  {t.settings.paymentCardTitle}
-                </label>
-                <input
-                  id="settings-payment-account"
-                  type="text"
-                  value={paymentInfo}
-                  placeholder={
-                    isEn
-                      ? 'e.g. BCA 4090 5128 80 a.n. Bagaskoro / DANA 0857...'
-                      : 'Contoh: BCA 4090 5128 80 a.n. Bagaskoro / DANA 0857...'
-                  }
-                  onChange={(e) => setPaymentInfo(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault()
-                      void persistAll()
-                      setEditingAccount(false)
-                    }
-                  }}
-                  className="ns-well min-h-11 flex-1 rounded-xl px-3.5 text-xs font-semibold text-[#141619] dark:text-white"
-                />
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={() => {
-                    void persistAll()
-                    setEditingAccount(false)
-                  }}
-                  className="ns-press ns-disabled-btn inline-flex min-h-11 items-center rounded-full bg-[#141619] px-4 text-xs font-bold text-white dark:bg-white dark:text-[#141619]"
-                >
-                  OK
-                </button>
-              </div>
-            )}
-
-            {/* Stacked Folder Visual with subtle mechanical hover lift */}
-            <div className="group/folder mt-4">
-              <div className="ns-folder-tab-1 mx-4 rounded-t-2xl border border-[#10B981]/20 bg-[#ECFDF5] px-4 py-2 text-[11px] font-bold text-[#047857] dark:border-[#34D399]/20 dark:bg-[#132A22] dark:text-[#34D399]">
-                E-WALLET / QRIS • {adminName || (isEn ? 'Manager' : 'Pengelola')}
-              </div>
-              <div className="ns-folder-tab-2 mx-2 -mt-1 rounded-t-2xl border border-[#0A21C0]/15 bg-[#EEF2FF] px-4 py-2 text-[11px] font-bold text-[#0A21C0] dark:border-[#60A5FA]/20 dark:bg-[#1E2952] dark:text-[#93C5FD]">
-                {paymentInfo.trim() || t.settings.accountEmptyTab}
-              </div>
-
-              {/* Front Cobalt-Navy Folder Card */}
-              <div className="ns-hero-gradient relative -mt-1 flex flex-col justify-between gap-4 rounded-[22px] p-5 text-white shadow-lg sm:flex-row sm:items-center">
-                <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-bold tracking-[0.08em] text-white/75 uppercase">
-                    {t.settings.paymentCardOverline}
-                  </p>
-                  <p className="font-mono-tech mt-2 break-words text-lg leading-snug text-white sm:text-xl">
-                    {paymentInfo.trim() || t.settings.notConfigured}
-                  </p>
-                  <p className="mt-1 text-xs font-medium text-white/80">
-                    {t.settings.accountHolderPrefix} {adminName || DEFAULT_ADMIN_NAME}
-                  </p>
-
-                  {/* Single Clean Action Row */}
-                  <div className="mt-5 flex flex-wrap items-center gap-2">
-                    {paymentInfo.trim() && (
-                      <button
-                        type="button"
-                        onClick={() => void handleCopyAccount()}
-                        className="ns-press inline-flex min-h-10 items-center gap-1.5 rounded-full bg-white px-3.5 text-[11.5px] font-bold text-[#141619] hover:bg-[#EEF2FF]"
-                      >
-                        {copiedAccount ? (
-                          <Check className="h-3.5 w-3.5 text-[#047857]" aria-hidden="true" />
-                        ) : (
-                          <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        )}
-                        {copiedAccount ? t.settings.copiedAccount : t.settings.copyAccount}
-                      </button>
-                    )}
-
-                    <input
-                      ref={qrisInputRef}
-                      id="settings-qris-input"
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      className="sr-only"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0]
-                        if (f) void handlePickQrisImage(f)
-                      }}
-                    />
-                    <label
-                      htmlFor="settings-qris-input"
-                      className="ns-press inline-flex min-h-10 items-center gap-1.5 rounded-full border border-white/25 bg-white/15 px-3.5 text-[11.5px] font-bold text-white hover:bg-white/25"
+          {/* GROUP 4: DATA, RESET & ABOUT */}
+          <section className="space-y-1.5">
+            <h3 className="font-sans px-1.5 text-[11px] font-medium tracking-[0.06em] text-[#475569] uppercase dark:text-[#94A3B8]">
+              {t.settings.backupTitle}
+            </h3>
+            <div className="ns-card divide-y divide-[#07152A]/[0.07] overflow-hidden rounded-[20px] dark:divide-[#85CED1]/[0.10]">
+              {/* Local Backup & Restore */}
+              <div className="p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#ECF5F7] text-[#1F6AA6] dark:bg-[#122846] dark:text-[#00A3D9]"
                     >
-                      <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-                      {qrisBusy ? '...' : t.settings.uploadQris}
-                    </label>
-                    {qrisImageDataUrl && (
-                      <button
-                        type="button"
-                        disabled={qrisBusy}
-                        onClick={() => void handleRemoveQrisImage()}
-                        aria-label={t.settings.removeQris}
-                        title={t.settings.removeQris}
-                        className="ns-press inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 text-white/90 hover:bg-white/15 hover:text-white"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      </button>
-                    )}
+                      <FontAwesomeIcon icon={faDatabase} className="h-4 w-4" />
+                    </span>
+                    <p className="text-sm font-medium text-[#07152A] dark:text-white">
+                      {isEn ? 'Local Backup & Restore' : 'Backup & Pulihkan Data'}
+                    </p>
                   </div>
+                  <p className="text-[11px] font-normal tabular-nums text-[#475569] dark:text-[#94A3B8]">
+                    {counts.members} {t.settings.countMembers} • {counts.periods}{' '}
+                    {t.settings.countPeriods} • {counts.payments} {t.settings.countBills}
+                  </p>
                 </div>
 
-                {/* Inner White QRIS Preview Card with 10x10px Viewfinder Corner Brackets */}
-                <div className="relative flex w-full shrink-0 flex-col items-center rounded-2xl bg-white p-3 text-[#141619] shadow-md sm:w-36">
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-2 left-2 h-2.5 w-2.5 rounded-tl-[2px] border-t-2 border-l-2 border-[#0A21C0]/40"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-2 right-2 h-2.5 w-2.5 rounded-tr-[2px] border-t-2 border-r-2 border-[#0A21C0]/40"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute bottom-2 left-2 h-2.5 w-2.5 rounded-bl-[2px] border-b-2 border-l-2 border-[#0A21C0]/40"
-                  />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute right-2 bottom-2 h-2.5 w-2.5 rounded-br-[2px] border-r-2 border-b-2 border-[#0A21C0]/40"
-                  />
+                <div className="mt-3 grid grid-cols-2 gap-2.5">
+                  <button
+                    type="button"
+                    onClick={() => void handleExportBackup()}
+                    className="ns-press inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#07152A] px-4 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
+                  >
+                    <FontAwesomeIcon icon={faDownload} className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t.settings.backupBtn}
+                  </button>
 
-                  <span className="text-[9.5px] font-extrabold tracking-wide text-[#475569] uppercase">
-                    QRIS • NetSplit
-                  </span>
-                  {qrisImageDataUrl ? (
-                    <>
-                      <img
-                        src={qrisImageDataUrl}
-                        alt={isEn ? 'WiFi payment QRIS preview' : 'Pratinjau QRIS pembayaran WiFi'}
-                        width={96}
-                        height={96}
-                        className="mt-2 h-24 w-24 rounded-lg object-contain"
-                      />
+                  <input
+                    ref={restoreInputRef}
+                    id="restore-json-input"
+                    type="file"
+                    accept=".json,application/json"
+                    className="sr-only"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0]
+                      if (f) void handlePickRestoreFile(f)
+                    }}
+                  />
+                  <label
+                    htmlFor="restore-json-input"
+                    className="ns-press ns-well inline-flex h-10 items-center justify-center gap-1.5 rounded-full px-4 text-xs font-medium text-[#07152A] hover:bg-[#DCEAF9] dark:text-white dark:hover:bg-[#122846]"
+                  >
+                    <FontAwesomeIcon icon={faFileImport} className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t.settings.restoreBtn}
+                  </label>
+                </div>
+
+                {pendingRestoreJson && (
+                  <div className="ns-alert-amber ns-modal-panel mt-3 rounded-2xl p-3.5">
+                    <p className="text-xs font-semibold text-[#B45309] dark:text-[#FBBF24]">
+                      {isEn
+                        ? `Restore backup from "${pendingRestoreJson.fileName}"?`
+                        : `Pulihkan backup dari "${pendingRestoreJson.fileName}"?`}
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-normal text-[#92400E] dark:text-[#FDE68A]">
+                      {isEn
+                        ? 'All current data will be replaced with this backup file.'
+                        : 'Seluruh data saat ini akan diganti dengan isi file backup ini.'}
+                    </p>
+                    <div className="mt-2.5 flex gap-2">
                       <button
                         type="button"
-                        onClick={onOpenQrisLightbox}
-                        className="ns-press mt-2.5 inline-flex min-h-9 w-full items-center justify-center gap-1 rounded-full bg-[#141619] px-3 text-[11px] font-bold text-white hover:bg-[#232730]"
+                        disabled={restoring}
+                        onClick={() => void confirmRestore()}
+                        className="ns-press ns-disabled-btn inline-flex h-9 items-center rounded-full bg-[#07152A] px-4 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A]"
                       >
-                        <Maximize2 className="h-3 w-3" aria-hidden="true" />
-                        {t.settings.enlargeQris}
+                        {restoring ? '...' : isEn ? 'Yes, Restore' : 'Ya, Pulihkan'}
                       </button>
-                    </>
-                  ) : (
-                    <div className="flex flex-col items-center py-4 text-center">
-                      <QrCode className="h-10 w-10 text-[#64748B]" aria-hidden="true" />
-                      <p className="mt-1.5 text-[10px] font-semibold text-[#475569]">
-                        {t.settings.noQrisHint}
-                      </p>
+                      <button
+                        type="button"
+                        disabled={restoring}
+                        onClick={() => setPendingRestoreJson(null)}
+                        className="ns-press inline-flex h-9 items-center rounded-full border border-[#07152A]/15 bg-white px-3.5 text-xs font-medium text-[#07152A] dark:border-[#85CED1]/18 dark:bg-[#0E2038] dark:text-white"
+                      >
+                        {t.header.cancel}
+                      </button>
                     </div>
-                  )}
-                </div>
-              </div>
-            </div>
-          </section>
+                  </div>
+                )}
 
-          {/* CONTAINER 4: DATA, RESET ZONE & TENTANG */}
-          <section className="ns-card rounded-[24px] p-5 sm:p-6">
-            {/* Backup & Restore */}
-            <div>
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <h2 className="text-base font-extrabold text-[#141619] dark:text-white">
-                  {t.settings.backupTitle}
-                </h2>
-                <p className="text-[11.5px] font-semibold tabular-nums text-[#475569] dark:text-[#B3B4BD]">
-                  {counts.members} {t.settings.countMembers} • {counts.periods}{' '}
-                  {t.settings.countPeriods} • {counts.payments} {t.settings.countBills} •{' '}
-                  {counts.cashLedger} {t.settings.countCash}
-                </p>
-              </div>
-
-              <div className="mt-3.5 grid grid-cols-2 gap-3">
-                <button
-                  type="button"
-                  onClick={() => void handleExportBackup()}
-                  className="ns-press inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#141619] px-4 text-xs font-bold text-white hover:bg-[#232730] dark:bg-white dark:text-[#141619]"
-                >
-                  <Download className="h-4 w-4" aria-hidden="true" />
-                  {t.settings.backupBtn}
-                </button>
-
-                <input
-                  ref={restoreInputRef}
-                  id="restore-json-input"
-                  type="file"
-                  accept=".json,application/json"
-                  className="sr-only"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0]
-                    if (f) void handlePickRestoreFile(f)
-                  }}
-                />
-                <label
-                  htmlFor="restore-json-input"
-                  className="ns-press ns-well inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-4 text-xs font-bold text-[#141619] hover:bg-[#E2E5EC] dark:text-white dark:hover:bg-[#272B36]"
-                >
-                  <Upload className="h-4 w-4" aria-hidden="true" />
-                  {t.settings.restoreBtn}
-                </label>
-              </div>
-
-              {pendingRestoreJson && (
-                <div className="ns-modal-panel mt-3.5 rounded-2xl border border-[#F59E0B]/35 bg-[#FFFBEB] p-4 dark:border-[#FBBF24]/30 dark:bg-[#262013]">
-                  <p className="text-xs font-extrabold text-[#92400E] dark:text-[#FCD34D]">
-                    {isEn
-                      ? `Restore backup from "${pendingRestoreJson.fileName}"?`
-                      : `Pulihkan backup dari "${pendingRestoreJson.fileName}"?`}
+                {backupMessage && (
+                  <p
+                    role="status"
+                    className="mt-2.5 text-xs font-medium text-[#059669] dark:text-[#10B981]"
+                  >
+                    {backupMessage}
                   </p>
-                  <p className="mt-1 text-[11px] font-medium text-[#92400E]/90 dark:text-[#FDE68A]">
-                    {isEn
-                      ? 'All current data will be replaced with the contents of this backup file.'
-                      : 'Seluruh data saat ini akan diganti dengan isi file backup tersebut.'}
+                )}
+                {backupError && (
+                  <p
+                    role="alert"
+                    className="mt-2.5 text-xs font-medium text-[#B91C1C] dark:text-[#FCA5A5]"
+                  >
+                    {backupError}
                   </p>
-                  <div className="mt-3 flex gap-2">
-                    <button
-                      type="button"
-                      disabled={restoring}
-                      onClick={() => void confirmRestore()}
-                      className="ns-press ns-disabled-btn inline-flex min-h-10 items-center rounded-full bg-[#141619] px-4 text-xs font-bold text-white"
-                    >
-                      {restoring ? '...' : isEn ? 'Yes, Restore' : 'Ya, Pulihkan'}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={restoring}
-                      onClick={() => setPendingRestoreJson(null)}
-                      className="ns-press inline-flex min-h-10 items-center rounded-full border border-[#141619]/15 bg-white px-4 text-xs font-bold text-[#141619]"
-                    >
-                      {t.header.cancel}
-                    </button>
+                )}
+              </div>
+
+              {/* Danger / Reset Zone */}
+              <div className="p-4">
+                <div className="flex items-center gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-[#DC2626]/10 text-[#DC2626] dark:bg-[#F87171]/15 dark:text-[#F87171]"
+                  >
+                    <FontAwesomeIcon icon={faTriangleExclamation} className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h4 className="font-display text-lg font-extrabold text-[#B91C1C] dark:text-[#FCA5A5]">
+                      {t.settings.dangerTitle}
+                    </h4>
+                    <p className="text-xs font-normal text-[#475569] dark:text-[#94A3B8]">
+                      {t.settings.dangerSub}
+                    </p>
                   </div>
                 </div>
-              )}
 
-              {backupMessage && (
-                <p
-                  role="status"
-                  className="mt-3 text-xs font-bold text-[#047857] dark:text-[#34D399]"
-                >
-                  {backupMessage}
-                </p>
-              )}
-              {backupError && (
-                <p role="alert" className="mt-3 text-xs font-bold text-[#B23850] dark:text-[#FDA4AF]">
-                  {backupError}
-                </p>
-              )}
-            </div>
-
-            {/* Hairline Divider: Danger / Reset Zone (Both Destructive Sliders Safely Contained Here) */}
-            <div className="mt-5 border-t border-[#141619]/[0.07] pt-5 dark:border-white/[0.08]">
-              <div className="rounded-2xl border border-[#B23850]/20 bg-[#FDF2F4]/65 p-4 dark:border-[#F4728A]/20 dark:bg-[#2B171D]/45">
-                <h3 className="text-sm font-extrabold text-[#9F2B42] dark:text-[#FDA4AF]">
-                  {t.settings.dangerTitle}
-                </h3>
-                <p className="mt-0.5 text-xs font-medium text-[#9F2B42]/85 dark:text-[#FECDD3]/85">
-                  {t.settings.dangerSub}
-                </p>
-
-                <div className="mt-3.5 space-y-2.5">
+                <div className="mt-3 space-y-2">
                   <SlideToResetPill
                     disabled={counts.members === 0}
                     label={t.settings.slideDeleteMembers}
@@ -1119,67 +1015,257 @@ export function SettingsView({
                   />
                 </div>
               </div>
-            </div>
 
-            {/* Hairline Divider: About NetSplit & Desktop Keyboard Shortcuts */}
-            <div className="mt-5 border-t border-[#141619]/[0.07] pt-5 dark:border-white/[0.08]">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="ns-hero-gradient flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-white shadow-sm">
-                    <NetSplitLogo className="h-5 w-5" strokeWidth={2.3} />
+              {/* About NetSplit + CC BY 4.0 Attribution + Keyboard Shortcuts */}
+              <div className="p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2.5">
+                  <div className="flex items-center gap-3">
+                    <div className="ns-hero-gradient flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] text-white shadow-2xs">
+                      <NetSplitLogo className="h-4 w-4" strokeWidth={2.4} />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="font-display text-lg font-extrabold text-[#07152A] dark:text-white">
+                        NetSplit v1.0
+                      </h4>
+                      <p className="text-xs font-normal text-[#475569] dark:text-[#94A3B8]">
+                        {t.settings.aboutSub}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-extrabold text-[#141619] dark:text-white">
-                      NetSplit v1.0
-                    </h3>
-                    <p className="text-xs font-medium text-[#475569] dark:text-[#B3B4BD]">
-                      {t.settings.aboutSub}
-                    </p>
+
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-semibold text-[#07152A] dark:text-white">
+                      Bagaskoro
+                    </span>
+                    <span className="font-mono-tech inline-flex items-center rounded-md bg-[#E6ECFB] px-2 py-0.5 text-[11px] text-[#0B3D91] dark:bg-[#122846] dark:text-[#00A3D9]">
+                      @tfbagas
+                    </span>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-bold text-[#141619] dark:text-white">
-                    Bagaskoro
-                  </span>
-                  <span className="font-mono-tech inline-flex items-center rounded-md bg-[#EEF2FF] px-2.5 py-0.5 text-[11px] text-[#0A21C0] dark:bg-[#1E2952] dark:text-[#93C5FD]">
-                    @tfbagas
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-3.5 flex flex-wrap gap-1.5">
-                <span className="ns-well rounded-md px-2.5 py-1 text-[11px] font-bold text-[#475569] dark:text-[#CBD5E1]">
-                  Offline-First
-                </span>
-                <span className="rounded-md bg-[#EEF2FF] px-2.5 py-1 text-[11px] font-bold text-[#0A21C0] dark:bg-[#1E2952] dark:text-[#93C5FD]">
-                  Windows .exe & Android .apk
-                </span>
-              </div>
-
-              {/* Desktop Keyboard Shortcuts Reference */}
-              <div className="mt-4 hidden border-t border-[#141619]/[0.06] pt-3.5 lg:block dark:border-white/[0.07]">
-                <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.06em] text-[#475569] uppercase dark:text-[#B3B4BD]">
-                  <Keyboard className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t.settings.shortcutsTitle}
-                </p>
-                <div className="mt-2 flex flex-wrap gap-2 text-[11px] font-semibold text-[#475569] dark:text-[#CBD5E1]">
-                  <span className="ns-well inline-flex items-center gap-1.5 rounded-md px-2.5 py-1">
-                    <kbd className="font-mono-tech text-[#141619] dark:text-white">/</kbd>
-                    <span>{t.settings.shortcutSearch}</span>
-                  </span>
-                  <span className="ns-well inline-flex items-center gap-1.5 rounded-md px-2.5 py-1">
-                    <kbd className="font-mono-tech text-[#141619] dark:text-white">[ ]</kbd>
-                    <span>{t.settings.shortcutMonth}</span>
-                  </span>
-                  <span className="ns-well inline-flex items-center gap-1.5 rounded-md px-2.5 py-1">
-                    <kbd className="font-mono-tech text-[#141619] dark:text-white">1-4</kbd>
-                    <span>{t.settings.shortcutTabs}</span>
-                  </span>
+                <div className="mt-3 hidden items-center justify-between gap-2 border-t border-[#07152A]/[0.07] pt-3 lg:flex dark:border-[#85CED1]/[0.10]">
+                  <p className="flex items-center gap-1.5 text-[10.5px] font-medium tracking-[0.06em] text-[#475569] uppercase dark:text-[#94A3B8]">
+                    <FontAwesomeIcon icon={faKeyboard} className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t.settings.shortcutsTitle}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 text-[11px] font-normal text-[#475569] dark:text-[#CBD5E1]">
+                    <span className="ns-well inline-flex items-center gap-1 rounded-md px-2 py-0.5">
+                      <kbd className="font-mono-tech text-[#07152A] dark:text-white">/</kbd>
+                      <span>{t.settings.shortcutSearch}</span>
+                    </span>
+                    <span className="ns-well inline-flex items-center gap-1 rounded-md px-2 py-0.5">
+                      <kbd className="font-mono-tech text-[#07152A] dark:text-white">[ ]</kbd>
+                      <span>{t.settings.shortcutMonth}</span>
+                    </span>
+                    <span className="ns-well inline-flex items-center gap-1 rounded-md px-2 py-0.5">
+                      <kbd className="font-mono-tech text-[#07152A] dark:text-white">1-4</kbd>
+                      <span>{t.settings.shortcutTabs}</span>
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
           </section>
+        </div>
+
+        {/* RIGHT COLUMN (lg:col-span-5): STACKED FOLDER QRIS CARD WITH 4 VIEWFINDER BRACKETS */}
+        <div className="space-y-1.5 lg:col-span-5">
+          <h3 className="font-sans px-1.5 text-[11px] font-medium tracking-[0.06em] text-[#475569] uppercase dark:text-[#94A3B8]">
+            {t.settings.paymentCardTitle}
+          </h3>
+
+          <div className="group/folder relative pt-3.5">
+            {/* Folder Stack Back Tab 1 (Lapis) */}
+            <div
+              aria-hidden="true"
+              className="ns-folder-tab-1 pointer-events-none absolute inset-x-7 top-0 h-6 rounded-t-[18px] border border-[#0B3D91]/15 bg-[#E6ECFB] dark:border-[#00A3D9]/20 dark:bg-[#122846]"
+            />
+            {/* Folder Stack Back Tab 2 (Riviera) */}
+            <div
+              aria-hidden="true"
+              className="ns-folder-tab-2 pointer-events-none absolute inset-x-3.5 top-1.5 h-6 rounded-t-[18px] border border-[#1F6AA6]/15 bg-[#ECF5F7] dark:border-[#85CED1]/18 dark:bg-[#0E2038]"
+            />
+
+            {/* Main Front Folder Card */}
+            <section className="ns-card relative z-10 overflow-hidden rounded-[22px] p-4 sm:p-5">
+              {/* Dark Capture Scanner Frame with 4 Viewfinder Corner Brackets */}
+              <div className="relative flex flex-col items-center justify-center rounded-[18px] bg-[#07152A] px-4 py-6 text-center text-white">
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-3.5 left-3.5 h-4 w-4 rounded-tl-sm border-t-2 border-l-2 border-[#00A3D9]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute top-3.5 right-3.5 h-4 w-4 rounded-tr-sm border-t-2 border-r-2 border-[#00A3D9]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute bottom-3.5 left-3.5 h-4 w-4 rounded-bl-sm border-b-2 border-l-2 border-[#00A3D9]"
+                />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute right-3.5 bottom-3.5 h-4 w-4 rounded-br-sm border-r-2 border-b-2 border-[#00A3D9]"
+                />
+
+                <span className="inline-flex items-center rounded-full bg-white/10 px-3 py-0.5 text-[10.5px] font-medium tracking-[0.06em] text-[#85CED1] uppercase">
+                  QRIS • NetSplit
+                </span>
+
+                <div className="mt-3.5 flex w-full max-w-[200px] flex-col items-center rounded-2xl bg-white p-3.5 text-[#07152A] shadow-lg">
+                  {qrisImageDataUrl ? (
+                    <>
+                      <img
+                        src={qrisImageDataUrl}
+                        alt={
+                          isEn ? 'WiFi payment QRIS preview' : 'Pratinjau QRIS pembayaran WiFi'
+                        }
+                        width={160}
+                        height={160}
+                        className="h-38 w-38 rounded-lg object-contain"
+                      />
+                      <button
+                        type="button"
+                        onClick={onOpenQrisLightbox}
+                        className="ns-press mt-2.5 inline-flex h-8 w-full items-center justify-center gap-1.5 rounded-full bg-[#07152A] px-3 text-xs font-semibold text-white hover:bg-[#0B3D91]"
+                      >
+                        <FontAwesomeIcon icon={faExpand} className="h-3 w-3" aria-hidden="true" />
+                        {t.settings.enlargeQris}
+                      </button>
+                    </>
+                  ) : (
+                    <div className="flex flex-col items-center py-5 text-center">
+                      <FontAwesomeIcon
+                        icon={faQrcode}
+                        className="h-10 w-10 text-[#475569]"
+                        aria-hidden="true"
+                      />
+                      <p className="mt-2 text-xs font-medium text-[#475569]">
+                        {t.settings.noQrisHint}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
+                {/* Upload / Remove QRIS Actions */}
+                <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+                  <input
+                    ref={qrisInputRef}
+                    id="settings-qris-input"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="sr-only"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0]
+                      if (f) void handlePickQrisImage(f)
+                    }}
+                  />
+                  <label
+                    htmlFor="settings-qris-input"
+                    className="ns-press inline-flex h-9 items-center gap-1.5 rounded-full bg-[#00A3D9] px-4 text-xs font-bold text-[#07152A] hover:bg-[#38BDF8]"
+                  >
+                    <FontAwesomeIcon icon={faFileImport} className="h-3.5 w-3.5" aria-hidden="true" />
+                    {qrisBusy ? '...' : t.settings.uploadQris}
+                  </label>
+                  {qrisImageDataUrl && (
+                    <button
+                      type="button"
+                      disabled={qrisBusy}
+                      onClick={() => void handleRemoveQrisImage()}
+                      aria-label={t.settings.removeQris}
+                      title={t.settings.removeQris}
+                      className="ns-press relative inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/20 text-white/90 after:absolute after:-inset-1 hover:bg-white/15"
+                    >
+                      <FontAwesomeIcon icon={faTrash} className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Bank Account / E-Wallet Info Strip */}
+              <div className="ns-card-riviera mt-3.5 rounded-2xl p-3.5">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[10.5px] font-medium tracking-[0.05em] text-[#1F6AA6] uppercase dark:text-[#00A3D9]">
+                    {t.settings.paymentCardOverline}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (editingAccount) void persistAll()
+                      setEditingAccount((v) => !v)
+                    }}
+                    className="ns-press inline-flex h-7 items-center rounded-full bg-white px-2.5 text-[11px] font-semibold text-[#0B3D91] shadow-2xs hover:bg-[#EEF6FF] dark:bg-[#0E2038] dark:text-[#00A3D9]"
+                  >
+                    {editingAccount ? t.settings.doneEditAccount : t.settings.editAccount}
+                  </button>
+                </div>
+
+                {editingAccount ? (
+                  <div className="ns-modal-panel mt-2 flex gap-2">
+                    <label htmlFor="settings-payment-account" className="sr-only">
+                      {t.settings.paymentCardTitle}
+                    </label>
+                    <input
+                      id="settings-payment-account"
+                      type="text"
+                      value={paymentInfo}
+                      placeholder={
+                        isEn
+                          ? 'e.g. BCA 4090 5128 80 a.n. Bagaskoro'
+                          : 'Contoh: BCA 4090 5128 80 a.n. Bagaskoro'
+                      }
+                      onChange={(e) => setPaymentInfo(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault()
+                          void persistAll()
+                          setEditingAccount(false)
+                        }
+                      }}
+                      className="h-10 flex-1 rounded-xl border border-[#07152A]/10 bg-white px-3 text-xs font-medium text-[#07152A] dark:border-[#85CED1]/15 dark:bg-[#0A1A30] dark:text-white"
+                    />
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => {
+                        void persistAll()
+                        setEditingAccount(false)
+                      }}
+                      className="ns-press ns-disabled-btn inline-flex h-10 items-center rounded-full bg-[#07152A] px-4 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A]"
+                    >
+                      OK
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-mono-tech break-words text-sm text-[#07152A] dark:text-white">
+                        {paymentInfo.trim() || t.settings.notConfigured}
+                      </p>
+                      <p className="mt-0.5 text-[11px] font-normal text-[#475569] dark:text-[#94A3B8]">
+                        {t.settings.accountHolderPrefix} {adminName || DEFAULT_ADMIN_NAME}
+                      </p>
+                    </div>
+                    {paymentInfo.trim() && (
+                      <button
+                        type="button"
+                        onClick={() => void handleCopyAccount()}
+                        className="ns-press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-[#07152A] px-3 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
+                      >
+                        <FontAwesomeIcon
+                          icon={copiedAccount ? faCheck : faCopy}
+                          className={`h-3 w-3 ${
+                            copiedAccount ? 'text-[#10B981] dark:text-[#07152A]' : ''
+                          }`}
+                          aria-hidden="true"
+                        />
+                        {copiedAccount ? t.settings.copiedAccount : t.settings.copyAccount}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </section>
+          </div>
         </div>
       </div>
 
@@ -1187,7 +1273,7 @@ export function SettingsView({
       {deleteAllModalOpen &&
         createPortal(
           <div
-            className="ns-modal-backdrop fixed inset-0 z-[70] flex items-center justify-center bg-[#141619]/70 p-4 backdrop-blur-xs"
+            className="ns-modal-backdrop fixed inset-0 z-[70] flex items-center justify-center bg-[#07152A]/85 p-4"
             role="dialog"
             aria-modal="true"
             aria-labelledby="delete-all-members-title"
@@ -1200,12 +1286,16 @@ export function SettingsView({
           >
             <div
               ref={deleteAllDialogRef}
-              className="ns-card ns-modal-panel w-full max-w-md rounded-[26px] p-6 shadow-2xl"
+              className="ns-card ns-modal-panel w-full max-w-md rounded-[24px] p-5 shadow-2xl sm:p-6"
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-2.5 text-[#B23850] dark:text-[#FDA4AF]">
-                  <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
-                  <h3 id="delete-all-members-title" className="text-base font-extrabold">
+                <div className="flex items-center gap-2.5 text-[#B91C1C] dark:text-[#FCA5A5]">
+                  <FontAwesomeIcon
+                    icon={faTriangleExclamation}
+                    className="h-5 w-5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <h3 id="delete-all-members-title" className="font-display text-2xl font-extrabold">
                     {t.members.deleteAllModalTitle}
                   </h3>
                 </div>
@@ -1217,20 +1307,20 @@ export function SettingsView({
                     setDeleteAllConfirmText('')
                   }}
                   aria-label={isEn ? 'Close dialog' : 'Tutup dialog'}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#EFF1F5] text-[#475569] hover:text-[#141619] dark:bg-[#151821] dark:text-[#B3B4BD]"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#EEF6FF] text-[#475569] hover:text-[#07152A] dark:bg-[#0A1A30] dark:text-[#94A3B8]"
                 >
-                  <X className="h-4 w-4" aria-hidden="true" />
+                  <FontAwesomeIcon icon={faXmark} className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
-              <p className="mt-2.5 text-sm leading-relaxed text-[#475569] dark:text-[#CBD5E1]">
+              <p className="mt-2.5 text-sm leading-relaxed font-normal text-[#475569] dark:text-[#CBD5E1]">
                 {t.members.deleteAllModalDesc} ({counts.members})
               </p>
 
               <div className="mt-4">
                 <label
                   htmlFor="confirm-delete-all-input"
-                  className="block text-xs font-bold text-[#141619] dark:text-white"
+                  className="block text-xs font-medium text-[#07152A] dark:text-white"
                 >
                   {t.members.typeDeletePrompt}
                 </label>
@@ -1240,7 +1330,7 @@ export function SettingsView({
                   value={deleteAllConfirmText}
                   placeholder={deleteMembersKeyword}
                   onChange={(e) => setDeleteAllConfirmText(e.target.value)}
-                  className="ns-well mt-1.5 min-h-11 w-full rounded-xl px-3.5 text-sm font-bold uppercase text-[#141619] dark:text-white"
+                  className="ns-well mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm font-semibold uppercase text-[#07152A] dark:text-white"
                 />
               </div>
 
@@ -1252,7 +1342,7 @@ export function SettingsView({
                     setDeleteAllModalOpen(false)
                     setDeleteAllConfirmText('')
                   }}
-                  className="ns-press inline-flex min-h-11 items-center rounded-full border border-[#141619]/12 bg-white px-5 text-xs font-bold text-[#141619] hover:bg-[#F4F5F7] dark:border-white/15 dark:bg-[#141619] dark:text-white"
+                  className="ns-press inline-flex h-11 items-center rounded-full border border-[#07152A]/12 bg-white px-5 text-xs font-medium text-[#07152A] hover:bg-[#EEF6FF] dark:border-[#85CED1]/16 dark:bg-[#0A1A30] dark:text-white"
                 >
                   {t.header.cancel}
                 </button>
@@ -1262,9 +1352,9 @@ export function SettingsView({
                     deletingAll || deleteAllConfirmText.trim().toUpperCase() !== deleteMembersKeyword
                   }
                   onClick={() => void handleConfirmDeleteAllMembers()}
-                  className="ns-press ns-disabled-btn inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#B23850] px-5 text-xs font-bold text-white hover:bg-[#992B41]"
+                  className="ns-press ns-disabled-btn inline-flex h-11 items-center gap-1.5 rounded-full bg-[#DC2626] px-5 text-xs font-semibold text-white hover:bg-[#B91C1C]"
                 >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  <FontAwesomeIcon icon={faTrash} className="h-3.5 w-3.5" aria-hidden="true" />
                   {deletingAll ? '...' : t.members.confirmDeleteAll}
                 </button>
               </div>
@@ -1277,7 +1367,7 @@ export function SettingsView({
       {resetModalOpen &&
         createPortal(
           <div
-            className="ns-modal-backdrop fixed inset-0 z-[70] flex items-center justify-center bg-[#141619]/70 p-4 backdrop-blur-xs"
+            className="ns-modal-backdrop fixed inset-0 z-[70] flex items-center justify-center bg-[#07152A]/85 p-4"
             role="dialog"
             aria-modal="true"
             aria-labelledby="factory-reset-title"
@@ -1291,12 +1381,16 @@ export function SettingsView({
           >
             <div
               ref={resetDialogRef}
-              className="ns-card ns-modal-panel w-full max-w-lg rounded-[26px] p-6 shadow-2xl"
+              className="ns-card ns-modal-panel w-full max-w-lg rounded-[24px] p-5 shadow-2xl sm:p-6"
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-2.5 text-[#B23850] dark:text-[#FDA4AF]">
-                  <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden="true" />
-                  <h3 id="factory-reset-title" className="text-base font-extrabold">
+                <div className="flex items-center gap-2.5 text-[#B91C1C] dark:text-[#FCA5A5]">
+                  <FontAwesomeIcon
+                    icon={faTriangleExclamation}
+                    className="h-5 w-5 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <h3 id="factory-reset-title" className="font-display text-2xl font-extrabold">
                     {t.settings.resetModalTitle}
                   </h3>
                 </div>
@@ -1309,52 +1403,52 @@ export function SettingsView({
                     setResetConfirmText('')
                   }}
                   aria-label={isEn ? 'Close reset dialog' : 'Tutup dialog reset total'}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#EFF1F5] text-[#475569] dark:bg-[#151821] dark:text-[#B3B4BD]"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#EEF6FF] text-[#475569] dark:bg-[#0A1A30] dark:text-[#94A3B8]"
                 >
-                  <X className="h-4 w-4" aria-hidden="true" />
+                  <FontAwesomeIcon icon={faXmark} className="h-4 w-4" aria-hidden="true" />
                 </button>
               </div>
 
-              <div className="mt-3 rounded-2xl border border-[#B23850]/25 bg-[#FDF2F4] p-3.5 text-xs leading-relaxed font-medium text-[#9F2B42] dark:border-[#F4728A]/25 dark:bg-[#2B171D] dark:text-[#FDA4AF]">
-                <strong>
+              <div className="ns-alert-danger mt-3 rounded-2xl p-3.5 text-xs leading-relaxed font-normal text-[#B91C1C] dark:text-[#FCA5A5]">
+                <strong className="font-semibold">
                   {counts.members} {t.settings.countMembers}
                 </strong>
                 ,{' '}
-                <strong>
+                <strong className="font-semibold">
                   {counts.periods} {t.settings.countPeriods}
                 </strong>
                 ,{' '}
-                <strong>
+                <strong className="font-semibold">
                   {counts.payments} {t.settings.countBills}
                 </strong>
                 ,{' '}
-                <strong>
+                <strong className="font-semibold">
                   {counts.cashLedger} {t.settings.countCash}
                 </strong>{' '}
                 {isEn ? 'will be permanently deleted.' : 'akan dihapus permanen.'}
               </div>
 
-              <div className="ns-well mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl p-3.5">
-                <span className="text-xs font-medium text-[#475569] dark:text-[#CBD5E1]">
+              <div className="ns-well mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl p-3">
+                <span className="text-xs font-normal text-[#475569] dark:text-[#CBD5E1]">
                   {t.settings.resetBackupHint}
                 </span>
                 <button
                   type="button"
                   onClick={() => void handleExportBackup()}
-                  className="ns-press inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#EEF2FF] px-3.5 text-xs font-bold text-[#0A21C0] dark:bg-[#1E2952] dark:text-[#93C5FD]"
+                  className="ns-press inline-flex h-9 items-center gap-1.5 rounded-full bg-[#E6ECFB] px-3.5 text-xs font-semibold text-[#0B3D91] dark:bg-[#122846] dark:text-[#00A3D9]"
                 >
-                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  <FontAwesomeIcon icon={faDownload} className="h-3.5 w-3.5" aria-hidden="true" />
                   {t.settings.backupBtn}
                 </button>
               </div>
 
-              <div className="mt-4 space-y-3">
-                <label className="flex min-h-11 items-start gap-2.5 text-xs font-medium text-[#141619] dark:text-white">
+              <div className="mt-3.5 space-y-3">
+                <label className="flex min-h-11 items-start gap-2.5 text-xs font-normal text-[#07152A] dark:text-white">
                   <input
                     type="checkbox"
                     checked={resetAckChecked}
                     onChange={(e) => setResetAckChecked(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 shrink-0 accent-[#B23850]"
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-[#DC2626]"
                   />
                   <span>{t.settings.resetAckLabel}</span>
                 </label>
@@ -1362,9 +1456,10 @@ export function SettingsView({
                 <div>
                   <label
                     htmlFor="factory-reset-confirm-input"
-                    className="block text-xs font-bold text-[#141619] dark:text-white"
+                    className="block text-xs font-medium text-[#07152A] dark:text-white"
                   >
-                    {t.settings.resetPromptPrefix} <strong>{factoryResetKeyword}</strong>{' '}
+                    {t.settings.resetPromptPrefix}{' '}
+                    <strong className="font-semibold">{factoryResetKeyword}</strong>{' '}
                     {t.settings.resetPromptSuffix}
                   </label>
                   <input
@@ -1373,7 +1468,7 @@ export function SettingsView({
                     value={resetConfirmText}
                     placeholder={factoryResetKeyword}
                     onChange={(e) => setResetConfirmText(e.target.value)}
-                    className="ns-well mt-1.5 min-h-11 w-full rounded-xl px-3.5 text-sm font-bold uppercase text-[#141619] dark:text-white"
+                    className="ns-well mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm font-semibold uppercase text-[#07152A] dark:text-white"
                   />
                 </div>
               </div>
@@ -1387,7 +1482,7 @@ export function SettingsView({
                     setResetAckChecked(false)
                     setResetConfirmText('')
                   }}
-                  className="ns-press inline-flex min-h-11 items-center rounded-full border border-[#141619]/12 bg-white px-5 text-xs font-bold text-[#141619] dark:border-white/15 dark:bg-[#141619] dark:text-white"
+                  className="ns-press inline-flex h-11 items-center rounded-full border border-[#07152A]/12 bg-white px-5 text-xs font-medium text-[#07152A] dark:border-[#85CED1]/16 dark:bg-[#0A1A30] dark:text-white"
                 >
                   {t.header.cancel}
                 </button>
@@ -1399,9 +1494,9 @@ export function SettingsView({
                     resetConfirmText.trim().toUpperCase() !== factoryResetKeyword
                   }
                   onClick={() => void handleConfirmFactoryReset()}
-                  className="ns-press ns-disabled-btn inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#B23850] px-5 text-xs font-bold text-white hover:bg-[#992B41]"
+                  className="ns-press ns-disabled-btn inline-flex h-11 items-center gap-1.5 rounded-full bg-[#DC2626] px-5 text-xs font-semibold text-white hover:bg-[#B91C1C]"
                 >
-                  <Trash2 className="h-4 w-4" aria-hidden="true" />
+                  <FontAwesomeIcon icon={faTrash} className="h-3.5 w-3.5" aria-hidden="true" />
                   {resetting ? t.settings.resettingBtn : t.settings.resetNowBtn}
                 </button>
               </div>

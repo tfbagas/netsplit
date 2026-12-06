@@ -1,15 +1,19 @@
 import {
-  ArrowUpRight,
-  Check,
-  ChevronDown,
-  Copy,
-  Pencil,
-  Search,
-  Upload,
-  UserPlus,
-  Wallet,
-  X,
-} from 'lucide-react'
+  faArrowUpRightFromSquare,
+  faCheck,
+  faCircleCheck,
+  faCircleHalfStroke,
+  faClock,
+  faCopy,
+  faFileImport,
+  faMagnifyingGlass,
+  faPaperPlane,
+  faTriangleExclamation,
+  faUserPlus,
+  faWallet,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber'
@@ -76,7 +80,8 @@ interface DashboardViewProps {
 
 type TrackerFilter = 'all' | 'unpaid' | 'partial' | 'paid' | 'due_urgent'
 
-const TICK_COUNT = 48
+const RING_RADIUS = 24
+const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
 
 export function DashboardView({
   activePeriod,
@@ -101,13 +106,9 @@ export function DashboardView({
   const [trackerFilter, setTrackerFilter] = useState<TrackerFilter>('all')
   const [searchQuery, setSearchQuery] = useState('')
   const [billEditorOpen, setBillEditorOpen] = useState(false)
-  const [isDesktop, setIsDesktop] = useState(() =>
-    typeof window !== 'undefined' ? window.matchMedia('(min-width: 1024px)').matches : true,
-  )
   const [billDraft, setBillDraft] = useState<{ periodKey: string; value: string } | null>(null)
   const [savingConfig, setSavingConfig] = useState(false)
   const [hoveredTrendId, setHoveredTrendId] = useState<string | null>(null)
-  const [mobileTrendOpen, setMobileTrendOpen] = useState(false)
   const [showStickySummary, setShowStickySummary] = useState(false)
   const [copiedUnpaid, setCopiedUnpaid] = useState(false)
 
@@ -119,65 +120,34 @@ export function DashboardView({
   const [todayRef] = useState(() => new Date())
 
   const trackerSectionRef = useRef<HTMLElement | null>(null)
-  const summarySentinelRef = useRef<HTMLElement | null>(null)
-  const billEditorContainerRef = useRef<HTMLDivElement | null>(null)
-  const mobileBillDialogRef = useRef<HTMLDivElement | null>(null)
+  const summarySentinelRef = useRef<HTMLDivElement | null>(null)
+  const billDialogRef = useRef<HTMLDivElement | null>(null)
 
-  useDialogFocus(billEditorOpen && !isDesktop, mobileBillDialogRef)
+  useDialogFocus(billEditorOpen, billDialogRef)
 
-  // Track lg breakpoint for Desktop Popover vs Mobile Portal Modal
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1024px)')
-    const onChange = (e: MediaQueryListEvent) => setIsDesktop(e.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
-
-  // Hide Mobile Bottom Dock whenever the Mobile Bill Modal is open
-  useEffect(() => {
-    onModalOpenChange?.(billEditorOpen && !isDesktop)
+    onModalOpenChange?.(billEditorOpen)
     return () => onModalOpenChange?.(false)
-  }, [billEditorOpen, isDesktop, onModalOpenChange])
+  }, [billEditorOpen, onModalOpenChange])
 
-  // Close floating bill editor on Escape (all viewports) or outside click (Desktop popover only)
   useEffect(() => {
     if (!billEditorOpen) return
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setBillEditorOpen(false)
     }
-    const onMouseDown = (e: MouseEvent) => {
-      if (!isDesktop) return
-      if (
-        billEditorContainerRef.current &&
-        !billEditorContainerRef.current.contains(e.target as Node)
-      ) {
-        setBillEditorOpen(false)
-      }
-    }
     window.addEventListener('keydown', onKeyDown)
-    document.addEventListener('mousedown', onMouseDown)
-    return () => {
-      window.removeEventListener('keydown', onKeyDown)
-      document.removeEventListener('mousedown', onMouseDown)
-    }
-  }, [billEditorOpen, isDesktop])
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [billEditorOpen])
 
-  // Reveal compact sticky summary only after scrolling past hero bento
   useEffect(() => {
     const updateSticky = () => {
       const target = summarySentinelRef.current
-      if (!target) {
+      if (!target || window.scrollY < 48) {
         setShowStickySummary(false)
         return
       }
-      if (window.scrollY < 48) {
-        setShowStickySummary(false)
-        return
-      }
-      const rect = target.getBoundingClientRect()
-      setShowStickySummary(rect.bottom < 84)
+      setShowStickySummary(target.getBoundingClientRect().bottom < 72)
     }
-
     updateSticky()
     window.addEventListener('scroll', updateSticky, { passive: true })
     window.addEventListener('resize', updateSticky, { passive: true })
@@ -248,7 +218,6 @@ export function DashboardView({
     const unpaidCount = payments.filter((p) => p.status === 'unpaid').length
     const partialCount = payments.filter((p) => p.status === 'partial').length
     const paidCount = payments.filter((p) => p.status === 'paid').length
-    const roundingSurplus = Math.max(0, totalTarget - totalBill)
     const cashBalance = calculateCashBalance(cashLedger)
     const perMemberAmount = payments[0]?.calculatedAmount ?? 0
     const progressPct =
@@ -266,20 +235,17 @@ export function DashboardView({
       unpaidCount,
       partialCount,
       paidCount,
-      roundingSurplus,
       cashBalance,
       perMemberAmount,
       progressPct,
     }
   }, [activePeriod, payments, cashLedger])
 
-  // Snappy 260ms RAF rolling numbers
-  const animatedPerMember = useAnimatedNumber(stats.perMemberAmount, 260)
-  const animatedTotalBill = useAnimatedNumber(stats.totalBill, 260)
-  const animatedProgressPct = useAnimatedNumber(stats.progressPct, 260)
-  const animatedCashBalance = useAnimatedNumber(stats.cashBalance, 260)
+  const animatedPerMember = useAnimatedNumber(stats.perMemberAmount, 240)
+  const animatedTotalBill = useAnimatedNumber(stats.totalBill, 240)
+  const animatedProgressPct = useAnimatedNumber(stats.progressPct, 240)
+  const animatedCashBalance = useAnimatedNumber(stats.cashBalance, 240)
 
-  // Real 6-month trend bars ending at activePeriod
   const trendBars = useMemo(() => {
     const anchorId = activePeriod?.id ?? getCurrentPeriodId()
     const ids: string[] = []
@@ -292,21 +258,10 @@ export function DashboardView({
       collectedByPeriod.set(p.periodId, (collectedByPeriod.get(p.periodId) ?? 0) + p.paidAmount)
     }
 
-    const surplusByPeriod = new Map<string, number>()
-    for (const entry of cashLedger) {
-      if (entry.type !== 'manual_out') {
-        surplusByPeriod.set(
-          entry.periodId,
-          (surplusByPeriod.get(entry.periodId) ?? 0) + entry.amount,
-        )
-      }
-    }
-
     const rawItems = ids.map((id) => ({
       id,
       shortMonth: formatMonthShortOnly(id, language),
       collected: collectedByPeriod.get(id) ?? 0,
-      cashIn: surplusByPeriod.get(id) ?? 0,
       isCurrent: id === anchorId,
     }))
 
@@ -316,7 +271,7 @@ export function DashboardView({
       heightPct:
         item.collected > 0 ? Math.max(24, Math.round((item.collected / maxCollected) * 100)) : 0,
     }))
-  }, [activePeriod?.id, allPayments, cashLedger, language])
+  }, [activePeriod?.id, allPayments, language])
 
   const activeTrendBar = useMemo(() => {
     if (hoveredTrendId) {
@@ -326,15 +281,6 @@ export function DashboardView({
     return trendBars[trendBars.length - 1]
   }, [trendBars, hoveredTrendId])
 
-  const trendRangeLabel = useMemo(() => {
-    if (trendBars.length === 0) return ''
-    const first = trendBars[0]
-    const last = trendBars[trendBars.length - 1]
-    const year = last.id.slice(0, 4)
-    return `${first.shortMonth} - ${last.shortMonth} ${year}`
-  }, [trendBars])
-
-  // Quick-Remind (Tagih Cepat) chips for unpaid/partial members with WA number
   const quickRemindItems = useMemo(() => {
     if (!activePeriod) return []
     const periodLabel = formatPeriodLabel(activePeriod.id, language)
@@ -381,6 +327,7 @@ export function DashboardView({
           nickname: member.nickname || member.fullName.split(' ')[0],
           shortDue,
           isPartial: p.status === 'partial',
+          isUrgent: dueEval.category === 'overdue' || dueEval.category === 'today',
           daysRemaining: dueEval.daysRemaining,
           waUrl,
         }
@@ -388,7 +335,15 @@ export function DashboardView({
       .filter((x): x is NonNullable<typeof x> => x !== null)
       .sort((a, b) => a.daysRemaining - b.daysRemaining)
       .slice(0, 6)
-  }, [activePeriod, payments, memberMap, dueEvaluationMap, settings.waTemplate, settings.paymentInfo, language])
+  }, [
+    activePeriod,
+    payments,
+    memberMap,
+    dueEvaluationMap,
+    settings.waTemplate,
+    settings.paymentInfo,
+    language,
+  ])
 
   const filteredPayments = useMemo(() => {
     const q = searchQuery.trim().toLowerCase()
@@ -496,9 +451,9 @@ export function DashboardView({
       const remaining = Math.max(0, p.calculatedAmount - p.paidAmount)
       if (p.status === 'partial') {
         const prefix = language === 'en' ? 'Remaining' : 'Sisa'
-        return `${i + 1}. ${name} - ${prefix} ${formatRupiah(remaining)}`
+        return `${i + 1}. ${name}: ${prefix} ${formatRupiah(remaining)}`
       }
-      return `${i + 1}. ${name} - ${formatRupiah(p.calculatedAmount)}`
+      return `${i + 1}. ${name}: ${formatRupiah(p.calculatedAmount)}`
     })
 
     const footer = settings.paymentInfo.trim()
@@ -531,19 +486,22 @@ export function DashboardView({
     payments.length > 0 &&
     (dueSummary.soonCount > 0 || dueSummary.todayCount > 0 || dueSummary.overdueCount > 0)
 
-  const filledTicks = Math.round((stats.progressPct / 100) * TICK_COUNT)
   const isFullyPaid = payments.length > 0 && stats.progressPct === 100
   const unpaidOrPartialTotal = stats.unpaidCount + stats.partialCount
+  const ringDashOffset =
+    RING_CIRCUMFERENCE * (1 - Math.min(100, Math.max(0, stats.progressPct)) / 100)
 
   const jumpToFilter = (filter: TrackerFilter) => {
     setTrackerFilter((prev) => (prev === filter && filter !== 'all' ? 'all' : filter))
     trackerSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' })
   }
 
-  const roundingOverline =
+  const roundingShortBadge =
     !activePeriod || activePeriod.roundingStep === 0
-      ? t.dashboard.roundingOverlineNone
-      : `${t.dashboard.roundingOverlinePrefix} ${formatNumberId(activePeriod.roundingStep)}`
+      ? t.dashboard.roundingChipNone
+      : activePeriod.roundingStep === 500
+        ? t.dashboard.roundShort500
+        : t.dashboard.roundShort1000
 
   const periodAnimClass =
     periodDirection === 'next'
@@ -552,103 +510,71 @@ export function DashboardView({
         ? 'ns-period-prev'
         : ''
 
-  const renderTrendChartBars = (isMobileVariant: boolean) => (
-    <div
-      className={`grid h-24 grid-cols-6 items-end ${isMobileVariant ? 'gap-2' : 'mt-3 gap-2.5'}`}
-    >
-      {trendBars.map((bar) => {
-        const isActive = bar.isCurrent || hoveredTrendId === bar.id
-        return (
-          <button
-            key={bar.id}
-            type="button"
-            onClick={isMobileVariant ? () => setHoveredTrendId(bar.id) : undefined}
-            onMouseEnter={!isMobileVariant ? () => setHoveredTrendId(bar.id) : undefined}
-            onMouseLeave={!isMobileVariant ? () => setHoveredTrendId(null) : undefined}
-            onFocus={() => setHoveredTrendId(bar.id)}
-            onBlur={() => setHoveredTrendId(null)}
-            aria-label={`${bar.shortMonth}: ${formatRupiah(bar.collected)}`}
-            className="group flex h-full flex-col items-center justify-end gap-1.5"
-          >
-            <div className="flex w-full flex-1 flex-col items-center justify-end gap-1.5">
-              {bar.collected === 0 ? (
-                <>
-                  {bar.isCurrent && (
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 rounded-full bg-[#0A21C0] dark:bg-[#60A5FA]"
-                    />
-                  )}
-                  <div
-                    className={`h-1.5 w-full rounded-full transition-colors ${
-                      isActive
-                        ? 'bg-[#0A21C0]/40 dark:bg-[#60A5FA]/45'
-                        : 'bg-[#E2E5EC] dark:bg-[#2A2F3D]'
-                    }`}
-                  />
-                </>
-              ) : (
-                <div
-                  className={`ns-bar-grow h-full w-full ${
-                    isMobileVariant ? 'rounded-t-[8px]' : 'rounded-t-[10px]'
-                  } ${
-                    bar.isCurrent || (isMobileVariant && hoveredTrendId === bar.id)
-                      ? 'bg-[#0A21C0] dark:bg-[#2563EB]'
-                      : 'ns-bar-hatch group-hover:opacity-80'
-                  }`}
-                  style={
-                    {
-                      '--bar-scale': (bar.heightPct / 100).toFixed(3),
-                    } as React.CSSProperties
-                  }
-                />
-              )}
-            </div>
-            <span
-              className={`text-[11px] font-bold ${
-                isActive
-                  ? 'text-[#0A21C0] dark:text-[#60A5FA]'
-                  : 'text-[#475569] dark:text-[#B3B4BD]'
-              }`}
-            >
-              {bar.shortMonth}
-            </span>
-          </button>
-        )
-      })}
-    </div>
-  )
+  const microStatusPills: {
+    id: TrackerFilter
+    label: string
+    count: number
+    accentText: string
+    activeRing: string
+  }[] = [
+    {
+      id: 'unpaid',
+      label: t.dashboard.statUnpaid,
+      count: stats.unpaidCount,
+      accentText: 'text-[#475569] dark:text-[#94A3B8]',
+      activeRing: 'ring-1 ring-[#0B3D91]/40 bg-white dark:ring-[#00A3D9]/50 dark:bg-[#0E2038]',
+    },
+    {
+      id: 'partial',
+      label: t.dashboard.statPartial,
+      count: stats.partialCount,
+      accentText: 'text-[#D97706] dark:text-[#FBBF24]',
+      activeRing: 'ring-1 ring-[#D97706]/45 bg-white dark:ring-[#FBBF24]/50 dark:bg-[#0E2038]',
+    },
+    {
+      id: 'paid',
+      label: t.dashboard.statPaid,
+      count: stats.paidCount,
+      accentText: 'text-[#059669] dark:text-[#10B981]',
+      activeRing: 'ring-1 ring-[#059669]/45 bg-white dark:ring-[#10B981]/50 dark:bg-[#0E2038]',
+    },
+    {
+      id: 'due_urgent',
+      label: t.dashboard.statOverdue,
+      count: dueSummary.urgentCount,
+      accentText: 'text-[#D9267B] dark:text-[#FF5CAE]',
+      activeRing: 'ring-1 ring-[#D9267B]/45 bg-white dark:ring-[#FF5CAE]/55 dark:bg-[#0E2038]',
+    },
+  ]
 
   return (
-    <div key={activePeriod?.id ?? 'default'} className={`space-y-5 ${periodAnimClass}`}>
-      {/* STICKY COMPACT SUMMARY BAR: anchored dynamically below measured --ns-header-h so never clipped on Mobile */}
+    <div key={activePeriod?.id ?? 'default'} className={`space-y-2.5 pb-28 lg:space-y-3.5 lg:pb-10 ${periodAnimClass}`}>
+      {/* Sticky Compact Summary Bar */}
       {payments.length > 0 && (
         <div
           aria-label={t.dashboard.progressAriaLabel}
           aria-hidden={!showStickySummary}
-          className={`fixed inset-x-0 top-[var(--ns-header-h,118px)] z-20 mx-auto max-w-[1360px] px-4 pt-2 transition-all duration-200 ease-out sm:px-6 lg:px-10 ${
+          className={`fixed inset-x-0 top-[var(--ns-header-h,56px)] z-20 mx-auto max-w-[1360px] px-3.5 pt-1.5 transition-all duration-200 ease-out sm:px-6 lg:px-10 ${
             showStickySummary
               ? 'pointer-events-auto translate-y-0 opacity-100'
               : 'pointer-events-none -translate-y-3 opacity-0'
           }`}
         >
-          <div className="ns-card flex items-center justify-between gap-3 rounded-2xl px-4 py-2.5 shadow-md">
-            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold tabular-nums">
-              <span className="inline-flex items-center gap-1.5 text-[#141619] dark:text-white">
+          <div className="ns-card flex items-center justify-between gap-2 rounded-2xl px-3.5 py-2 shadow-md">
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-0.5 text-xs font-medium tabular-nums">
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#07152A] dark:text-white">
                 <span
                   className={`h-2 w-2 rounded-full ${
-                    isFullyPaid
-                      ? 'bg-[#059669] dark:bg-[#10B981]'
-                      : 'bg-[#0A21C0] dark:bg-[#60A5FA]'
+                    isFullyPaid ? 'bg-[#059669] dark:bg-[#10B981]' : 'bg-[#0B3D91] dark:bg-[#00A3D9]'
                   }`}
                   aria-hidden="true"
                 />
                 {stats.progressPct}% {t.dashboard.statusPaid}
               </span>
-              <span className="text-[#047857] dark:text-[#34D399]">
+              <span className="text-[#059669] dark:text-[#10B981]">
                 {t.dashboard.collectedLabel} {formatCompactRupiah(stats.totalCollected, language)}
               </span>
-              <span className="hidden text-[#B23850] sm:inline dark:text-[#FDA4AF]">
+              <span className="hidden text-[#D9267B] sm:inline dark:text-[#FF5CAE]">
                 {t.dashboard.remainingLabel} {formatCompactRupiah(stats.remaining, language)}
               </span>
             </div>
@@ -659,7 +585,7 @@ export function DashboardView({
                 tabIndex={showStickySummary ? 0 : -1}
                 onClick={() => jumpToFilter('due_urgent')}
                 aria-pressed={trackerFilter === 'due_urgent'}
-                className="ns-press inline-flex min-h-9 shrink-0 items-center rounded-full bg-[#B23850] px-3 text-[11px] font-bold text-white hover:bg-[#992B41]"
+                className="ns-press inline-flex min-h-8 shrink-0 items-center rounded-full bg-[#D9267B] px-3 text-[11px] font-semibold text-white hover:bg-[#BE186A] dark:bg-[#FF5CAE] dark:font-bold dark:text-[#07152A]"
               >
                 {t.dashboard.stickyFilterLate} ({dueSummary.urgentCount})
               </button>
@@ -668,578 +594,358 @@ export function DashboardView({
         </div>
       )}
 
-      {/* TOP 3-COLUMN BENTO ROW (lg:items-stretch ensures aligned bottom edge across all 3 columns) */}
-      <section
-        ref={summarySentinelRef}
-        aria-label={language === 'en' ? 'WiFi billing summary' : 'Ringkasan iuran WiFi'}
-        className="grid grid-cols-1 items-start gap-5 lg:grid-cols-3 lg:items-stretch"
-      >
-        {/* COL 1: HERO COBALT-NAVY CARD + 2 FLOATING SUB-CARDS + FLOATING BILL POPOVER */}
-        <div ref={billEditorContainerRef} className="relative flex flex-col lg:h-full">
-          <div className="ns-hero-gradient relative flex flex-1 flex-col justify-between overflow-hidden rounded-[24px] p-5 pb-12 text-white shadow-lg sm:p-6 sm:pb-12">
-            {/* Subtle Concentric WiFi Signal Telemetry Arcs (6% white) */}
-            <svg
-              aria-hidden="true"
-              viewBox="0 0 220 220"
-              className="pointer-events-none absolute -top-12 -right-12 h-56 w-56 select-none"
-            >
-              <circle
-                cx="190"
-                cy="30"
-                r="56"
-                fill="none"
-                stroke="white"
-                strokeOpacity="0.06"
-                strokeWidth="1.25"
-              />
-              <circle
-                cx="190"
-                cy="30"
-                r="96"
-                fill="none"
-                stroke="white"
-                strokeOpacity="0.06"
-                strokeWidth="1.25"
-              />
-              <circle
-                cx="190"
-                cy="30"
-                r="136"
-                fill="none"
-                stroke="white"
-                strokeOpacity="0.06"
-                strokeWidth="1.25"
-              />
-            </svg>
-
-            <div className="relative z-10">
-              <p className="text-[11px] font-bold tracking-[0.08em] text-white/80 uppercase">
-                {t.dashboard.perPersonLabel}
-              </p>
-              <div className="mt-2 flex flex-wrap items-baseline gap-2">
-                <span className="tabular-nums text-[32px] leading-none font-extrabold tracking-[-0.03em] text-white lg:text-[40px]">
-                  {formatRupiah(animatedPerMember)}
-                </span>
-                <span className="text-sm font-medium text-white/80">
-                  {t.dashboard.perPersonUnit}
-                </span>
-              </div>
-            </div>
-
-            <div className="relative z-10 mt-4 flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={onOpenQuickAdd}
-                className="ns-press inline-flex min-h-11 items-center justify-center rounded-full bg-white px-4 text-xs font-bold text-[#141619] hover:bg-[#EEF2FF] sm:min-h-10"
-              >
-                {t.dashboard.addManual}
-              </button>
-              <button
-                type="button"
-                onClick={onOpenImport}
-                className="ns-press inline-flex min-h-11 items-center justify-center rounded-full border border-white/25 bg-white/12 px-4 text-xs font-semibold text-white hover:bg-white/22 sm:min-h-10"
-              >
-                {t.dashboard.importFile}
-              </button>
-            </div>
+      {/* ZONE 1 & ZONE 2: Compact Lapis Hero Card + 4 Monochromatic Circular Quick Actions on Canvas */}
+      <div className="grid grid-cols-1 gap-2 lg:grid-cols-12 lg:items-center lg:gap-4">
+        {/* Zone 1: Lapis Scale Hero Card with subtle top-right micro-halftone */}
+        <section
+          aria-label={t.dashboard.perPersonLabel}
+          className="ns-hero-gradient ns-hero-halftone relative overflow-hidden rounded-[22px] px-4 py-3.5 text-white shadow-[0_14px_32px_-14px_rgba(11,61,145,0.45)] sm:p-4 lg:col-span-7"
+        >
+          <div className="relative z-10 flex items-center justify-between gap-2">
+            <p className="text-[11px] font-medium tracking-[0.06em] text-white/90 uppercase">
+              {t.dashboard.perPersonLabel}
+            </p>
+            <span className="inline-flex items-center rounded-full border border-white/20 bg-[#07152A]/28 px-2.5 py-0.5 text-[11px] font-medium tabular-nums text-white">
+              {activeMembersCount} {t.dashboard.participantsUnit} • {roundingShortBadge}
+            </span>
           </div>
 
-          {/* 2 Floating Sub-Cards seated cleanly on hero bottom edge */}
-          <div className="relative z-10 -mt-8 grid grid-cols-2 gap-2.5 px-2.5 sm:gap-3 sm:px-3">
-            <button
-              type="button"
-              onClick={() => setBillEditorOpen((v) => !v)}
-              aria-expanded={billEditorOpen}
-              className="ns-card ns-press group rounded-[18px] px-3 py-3 text-left transition-transform hover:-translate-y-0.5 sm:px-4 sm:py-3.5"
-            >
-              <span className="flex items-center justify-between gap-1 text-[9.5px] font-bold tracking-[0.04em] text-[#475569] uppercase sm:text-[10px] sm:tracking-[0.06em] dark:text-[#B3B4BD]">
-                <span className="whitespace-nowrap">{t.dashboard.totalBillLabel}</span>
-                <Pencil
-                  className="h-3 w-3 shrink-0 text-[#475569] opacity-80 group-hover:text-[#0A21C0] dark:text-[#B3B4BD] dark:group-hover:text-[#60A5FA]"
-                  aria-hidden="true"
-                />
-              </span>
-              <span className="mt-1 block truncate text-sm font-extrabold tabular-nums text-[#141619] sm:text-base dark:text-white">
+          <div className="relative z-10 mt-1 flex items-baseline gap-2 sm:mt-1.5">
+            <span className="font-display text-4xl leading-[1.02] font-black tracking-[-0.025em] tabular-nums text-white sm:text-5xl">
+              {formatRupiah(animatedPerMember)}
+            </span>
+            <span className="text-xs font-normal text-white/88 sm:text-sm">
+              {t.dashboard.perPersonUnit}
+            </span>
+          </div>
+
+          <div className="relative z-10 mt-2 flex items-center justify-between gap-2 border-t border-white/15 pt-2">
+            <p className="min-w-0 truncate text-xs font-normal text-white/90">
+              {t.dashboard.totalBillLabel}{' '}
+              <strong className="font-semibold tabular-nums text-white">
                 {formatRupiah(animatedTotalBill)}
-              </span>
-            </button>
-
+              </strong>
+            </p>
             <button
               type="button"
-              onClick={() => setBillEditorOpen((v) => !v)}
-              aria-expanded={billEditorOpen}
-              className="ns-card ns-press group rounded-[18px] px-3 py-3 text-left transition-transform hover:-translate-y-0.5 sm:px-4 sm:py-3.5"
+              onClick={() => setBillEditorOpen(true)}
+              className="ns-press relative inline-flex h-7 shrink-0 items-center rounded-full bg-white px-3 text-xs font-semibold text-[#07152A] shadow-2xs after:absolute after:-inset-y-2 after:inset-x-0 hover:bg-[#EEF6FF]"
             >
-              <span className="block truncate text-[9.5px] font-bold tracking-[0.04em] text-[#475569] uppercase sm:text-[10px] sm:tracking-[0.06em] dark:text-[#B3B4BD]">
-                {roundingOverline}
-              </span>
-              <span className="mt-1 block truncate text-sm font-extrabold tabular-nums text-[#0A21C0] sm:text-base dark:text-[#60A5FA]">
-                {activeMembersCount} {t.dashboard.peopleUnit}
-              </span>
+              {t.dashboard.editBillBtn}
             </button>
           </div>
+        </section>
 
-          {/* Floating Popover (Desktop) / Portaled Modal (Mobile z-[70]) */}
-          {billEditorOpen &&
-            activePeriod &&
-            (() => {
-              const editorPanel = (
-                <div
-                  ref={!isDesktop ? mobileBillDialogRef : undefined}
-                  className="ns-modal-panel w-full max-w-sm rounded-[22px] border border-[#141619]/10 bg-white/[0.98] p-4 shadow-[0_20px_50px_-12px_rgba(15,23,42,0.28)] backdrop-blur-xl lg:max-w-none dark:border-white/15 dark:bg-[#1D2028]/[0.98] dark:shadow-[0_24px_56px_-12px_rgba(0,0,0,0.7)]"
-                >
-                  <div className="mb-3 flex items-center justify-between">
-                    <p className="text-xs font-extrabold text-[#141619] dark:text-white">
-                      {t.dashboard.editBillTitle}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setBillEditorOpen(false)}
-                      aria-label={
-                        language === 'en' ? 'Close bill settings' : 'Tutup pengaturan tagihan'
-                      }
-                      className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#475569] hover:bg-[#F4F5F7] dark:text-[#B3B4BD] dark:hover:bg-white/10"
-                    >
-                      <X className="h-4 w-4" aria-hidden="true" />
-                    </button>
-                  </div>
-                  <form onSubmit={(e) => void handleBillSubmit(e)} className="flex gap-2">
-                    <label htmlFor="hero-bill-input" className="sr-only">
-                      {t.dashboard.totalBillLabel}
-                    </label>
-                    <input
-                      id="hero-bill-input"
-                      type="text"
-                      inputMode="numeric"
-                      placeholder="350000"
-                      value={billInput}
-                      onChange={(e) =>
-                        setBillDraft({
-                          periodKey: activePeriodKey,
-                          value: e.target.value.replace(/[^\d]/g, ''),
-                        })
-                      }
-                      className="ns-well min-h-11 flex-1 rounded-xl px-3.5 text-sm font-bold tabular-nums text-[#141619] dark:text-white"
-                    />
-                    <button
-                      type="submit"
-                      disabled={savingConfig}
-                      className="ns-press ns-disabled-btn inline-flex min-h-11 shrink-0 items-center rounded-full bg-[#141619] px-5 text-xs font-bold text-white hover:bg-[#232730] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8]"
-                    >
-                      {t.dashboard.apply}
-                    </button>
-                  </form>
-                  <div className="mt-3 flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold text-[#475569] dark:text-[#B3B4BD]">
-                      {language === 'en' ? 'Rounding:' : 'Pembulatan:'}
-                    </span>
-                    <div className="ns-well inline-flex rounded-full p-1">
-                      {([0, 500, 1000] as RoundingStep[]).map((step) => (
-                        <button
-                          key={step}
-                          type="button"
-                          aria-pressed={activePeriod.roundingStep === step}
-                          onClick={() => void handleRoundingChange(step)}
-                          className={`min-h-9 rounded-full px-3 py-1 text-[11px] font-bold tabular-nums transition-colors ${
-                            activePeriod.roundingStep === step
-                              ? 'bg-[#141619] text-white dark:bg-white dark:text-[#141619]'
-                              : 'text-[#475569] hover:text-[#141619] dark:text-[#B3B4BD] dark:hover:text-white'
-                          }`}
-                        >
-                          {step === 0
-                            ? language === 'en'
-                              ? 'None'
-                              : 'Tanpa'
-                            : `Rp ${formatNumberId(step)}`}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )
+        {/* Zone 2: Floating Circular Quick Actions (44px Monochromatic Lapis/Riviera/Cyan/Emerald Circles) */}
+        <div
+          aria-label={language === 'en' ? 'Quick actions' : 'Aksi cepat'}
+          className="grid grid-cols-4 gap-2 py-0.5 lg:col-span-5 lg:gap-3"
+        >
+          <button
+            type="button"
+            onClick={onOpenQuickAdd}
+            className="ns-press group flex flex-col items-center justify-center gap-1 text-center"
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#E6ECFB] text-[#0B3D91] transition-transform group-hover:scale-105 dark:bg-[#122846] dark:text-[#00A3D9]">
+              <FontAwesomeIcon icon={faUserPlus} className="h-[17px] w-[17px]" aria-hidden="true" />
+            </span>
+            <span className="text-[11.5px] font-medium text-[#07152A] sm:text-xs dark:text-[#E2E8F0]">
+              {t.dashboard.quickAddShort}
+            </span>
+          </button>
 
-              if (isDesktop) {
-                return (
-                  <div
-                    role="dialog"
-                    aria-label={t.dashboard.editBillTitle}
-                    className="absolute top-full right-0 left-0 z-30 mt-2.5"
-                  >
-                    {editorPanel}
-                  </div>
-                )
-              }
+          <button
+            type="button"
+            onClick={onOpenImport}
+            className="ns-press group flex flex-col items-center justify-center gap-1 text-center"
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#ECF5F7] text-[#1F6AA6] transition-transform group-hover:scale-105 dark:bg-[#122846] dark:text-[#00A3D9]">
+              <FontAwesomeIcon icon={faFileImport} className="h-[17px] w-[17px]" aria-hidden="true" />
+            </span>
+            <span className="text-[11.5px] font-medium text-[#07152A] sm:text-xs dark:text-[#E2E8F0]">
+              {t.dashboard.quickImportShort}
+            </span>
+          </button>
 
-              return createPortal(
-                <div
-                  role="dialog"
-                  aria-modal="true"
-                  aria-label={t.dashboard.editBillTitle}
-                  onClick={(e) => {
-                    if (e.target === e.currentTarget) setBillEditorOpen(false)
-                  }}
-                  className="ns-modal-backdrop fixed inset-0 z-[70] flex items-center justify-center bg-[#141619]/60 p-4 backdrop-blur-sm"
-                >
-                  {editorPanel}
-                </div>,
-                document.body,
-              )
-            })()}
+          <button
+            type="button"
+            onClick={onGoToLedger}
+            className="ns-press group flex flex-col items-center justify-center gap-1 text-center"
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#ECF5F7] text-[#059669] transition-transform group-hover:scale-105 dark:bg-[#122846] dark:text-[#10B981]">
+              <FontAwesomeIcon icon={faWallet} className="h-[17px] w-[17px]" aria-hidden="true" />
+            </span>
+            <span className="text-[11.5px] font-medium text-[#07152A] sm:text-xs dark:text-[#E2E8F0]">
+              {t.dashboard.quickCashbookShort}
+            </span>
+          </button>
+
+          <button
+            type="button"
+            disabled={unpaidOrPartialTotal === 0}
+            onClick={() => void handleCopyUnpaidList()}
+            className={`ns-press group flex flex-col items-center justify-center gap-1 text-center ${
+              unpaidOrPartialTotal === 0 ? 'opacity-45' : ''
+            }`}
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#E6ECFB] text-[#0B3D91] transition-transform group-hover:scale-105 dark:bg-[#122846] dark:text-[#00A3D9]">
+              <FontAwesomeIcon
+                icon={copiedUnpaid ? faCheck : faPaperPlane}
+                className="h-[17px] w-[17px]"
+                aria-hidden="true"
+              />
+            </span>
+            <span className="text-[11.5px] font-medium text-[#07152A] sm:text-xs dark:text-[#E2E8F0]">
+              {copiedUnpaid ? t.dashboard.quickCopiedShort : t.dashboard.quickRemindShort}
+            </span>
+          </button>
         </div>
+      </div>
 
-        {/* MOBILE COMPACT 2-COL 48-TICK PROGRESS + CASH STRIP + COLLAPSIBLE 6-MONTH TREND */}
-        <div className="space-y-3 lg:hidden">
-          <div className="grid grid-cols-2 gap-3">
-            <div className="ns-card flex flex-col justify-between rounded-[22px] p-4">
-              <div className="flex items-baseline justify-between gap-1">
-                <div
-                  className={`flex items-start leading-none ${isFullyPaid ? 'ns-emerald-complete' : ''}`}
-                >
-                  <span
-                    className={`text-[28px] font-extrabold tracking-tight tabular-nums ${
-                      isFullyPaid
-                        ? 'text-[#059669] dark:text-[#10B981]'
-                        : 'text-[#141619] dark:text-white'
-                    }`}
-                  >
-                    {animatedProgressPct}
-                  </span>
-                  <span
-                    className={`ml-0.5 text-xs font-extrabold ${
-                      isFullyPaid
-                        ? 'text-[#059669] dark:text-[#10B981]'
-                        : 'text-[#0A21C0] dark:text-[#60A5FA]'
-                    }`}
-                  >
-                    %
-                  </span>
-                </div>
-                <span className="rounded-md bg-[#ECFDF5] px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums text-[#047857] dark:bg-[#132A22] dark:text-[#34D399]">
-                  {stats.paidCount}/{payments.length} {t.dashboard.statusPaid}
+      {/* ZONE 3: Riviera Bento Mosaic (PROGRES & TREN + SALDO KAS WIFI) */}
+      <div ref={summarySentinelRef} className="grid grid-cols-1 gap-2.5 lg:grid-cols-12 lg:gap-3">
+        {/* Left Bento (lg:col-span-6): Riviera Surface with Ring + Slim 6-Month Bars + Terkumpul/Sisa + 4 Symmetric Status Pills */}
+        <section
+          aria-label={t.dashboard.progressTrendTitle}
+          className="ns-card-riviera flex flex-col justify-between rounded-[22px] p-3.5 sm:p-4 lg:col-span-6"
+        >
+          {/* Header Row */}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <h2 className="font-sans text-[11px] font-medium tracking-[0.06em] text-[#1F6AA6] uppercase dark:text-[#00A3D9]">
+                {t.dashboard.progressTrendTitle}
+              </h2>
+              {activeTrendBar && (
+                <span className="text-[11px] font-normal tabular-nums text-[#475569] dark:text-[#94A3B8]">
+                  • {activeTrendBar.shortMonth}:{' '}
+                  {formatCompactRupiah(activeTrendBar.collected, language)}
                 </span>
-              </div>
-
-              {/* 48-Tick Barcode Progress Bar on Mobile */}
-              <div
-                role="progressbar"
-                aria-valuenow={stats.progressPct}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-label={t.dashboard.progressAriaLabel}
-                className="my-3 flex h-5 items-center justify-between gap-[1px]"
-              >
-                {Array.from({ length: TICK_COUNT }).map((_, idx) => {
-                  const isFilled = idx < filledTicks
-                  return (
-                    <span
-                      key={idx}
-                      aria-hidden="true"
-                      style={{ transitionDelay: `${idx * 5}ms` }}
-                      className={`ns-barcode-tick h-full w-[1.8px] rounded-full ${
-                        isFilled
-                          ? isFullyPaid
-                            ? 'bg-[#059669] dark:bg-[#10B981]'
-                            : 'bg-[#0A21C0] dark:bg-[#3B82F6]'
-                          : 'bg-[#E2E5EC] dark:bg-[#2D323E]'
-                      }`}
-                    />
-                  )
-                })}
-              </div>
-
-              <p className="truncate text-[11px] font-medium tabular-nums text-[#475569] dark:text-[#B3B4BD]">
-                {formatCompactRupiah(stats.totalCollected, language)} • {t.dashboard.remainingLabel}{' '}
-                {formatCompactRupiah(stats.remaining, language)}
-              </p>
+              )}
             </div>
-
-            <button
-              type="button"
-              onClick={onGoToLedger}
-              className="ns-card ns-press flex flex-col justify-between rounded-[22px] p-4 text-left transition-colors hover:border-[#0A21C0]/30"
+            <span
+              className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${
+                isFullyPaid
+                  ? 'bg-[#059669] text-white dark:bg-[#10B981] dark:font-bold dark:text-[#07152A]'
+                  : 'bg-white/85 text-[#0B3D91] dark:bg-[#0E2038] dark:text-[#00A3D9]'
+              }`}
             >
-              <div className="flex items-center justify-between gap-1">
-                <span className="text-[10px] font-bold tracking-[0.06em] text-[#475569] uppercase dark:text-[#B3B4BD]">
-                  {t.ledger.balance}
-                </span>
-                <ArrowUpRight
-                  className="h-4 w-4 shrink-0 text-[#475569] dark:text-[#B3B4BD]"
-                  aria-hidden="true"
-                />
-              </div>
-              <p className="my-2 text-[22px] font-extrabold tracking-tight tabular-nums text-[#141619] dark:text-white">
-                {formatRupiah(animatedCashBalance)}
-              </p>
-              <p className="truncate text-[11px] font-medium text-[#475569] dark:text-[#B3B4BD]">
-                {stats.roundingSurplus > 0
-                  ? `+${formatRupiah(stats.roundingSurplus)}`
-                  : t.dashboard.cashCardSub}
-              </p>
-            </button>
+              {stats.paidCount}/{payments.length} {t.dashboard.statusPaid}
+            </span>
           </div>
 
-          {/* Mobile Collapsible 6-Month Diagonal Hatched Trend Card */}
-          <div className="ns-card rounded-[22px] px-4 py-3">
-            <button
-              type="button"
-              aria-expanded={mobileTrendOpen}
-              onClick={() => setMobileTrendOpen((v) => !v)}
-              className="flex min-h-11 w-full items-center justify-between gap-2 text-left"
-            >
-              <div>
-                <span className="block text-xs font-extrabold text-[#141619] dark:text-white">
-                  {t.dashboard.trendTitle}
-                </span>
-                <span className="block text-[11px] font-medium text-[#475569] dark:text-[#B3B4BD]">
-                  {trendRangeLabel}
-                </span>
-              </div>
-              <span className="ns-well inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-bold text-[#141619] dark:text-white">
-                <span>
-                  {mobileTrendOpen ? t.dashboard.trendToggleHide : t.dashboard.trendToggleShow}
-                </span>
-                <ChevronDown
-                  className={`h-3.5 w-3.5 transition-transform duration-200 ${
-                    mobileTrendOpen ? 'rotate-180' : ''
-                  }`}
-                  aria-hidden="true"
-                />
-              </span>
-            </button>
-
-            {mobileTrendOpen && (
-              <div className="ns-modal-panel mt-3 border-t border-[#141619]/[0.06] pt-3 dark:border-white/[0.08]">
-                {activeTrendBar && (
-                  <div className="mb-3 flex justify-end">
-                    <div className="inline-flex items-center rounded-md bg-[#EFF1F5] px-2.5 py-1 text-[11px] font-bold tabular-nums text-[#141619] dark:bg-[#151821] dark:text-[#E2E8F0]">
-                      {activeTrendBar.shortMonth}:{' '}
-                      {formatCompactRupiah(activeTrendBar.collected, language)} •{' '}
-                      {t.dashboard.cashShortLabel} +
-                      {formatCompactRupiah(activeTrendBar.cashIn, language).replace(/^Rp\s*/, '')}
-                    </div>
-                  </div>
-                )}
-                {renderTrendChartBars(true)}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* COL 2 (Desktop): 48-TICK BARCODE PROGRESS & 1-ROW 4-COL HAIRLINE STATS */}
-        <div className="ns-card hidden h-full flex-col justify-between rounded-[24px] p-6 lg:flex lg:min-h-[268px]">
-          <div>
-            <div className="flex items-start justify-between gap-3">
-              <div className="flex flex-col gap-1">
-                <div
-                  className={`flex items-start leading-none ${isFullyPaid ? 'ns-emerald-complete' : ''}`}
-                >
-                  <span
-                    className={`text-[36px] font-extrabold tracking-[-0.03em] tabular-nums ${
-                      isFullyPaid
-                        ? 'text-[#059669] dark:text-[#10B981]'
-                        : 'text-[#141619] dark:text-white'
-                    }`}
-                  >
-                    {animatedProgressPct}
-                  </span>
-                  <span
-                    className={`ml-0.5 text-sm font-extrabold ${
-                      isFullyPaid
-                        ? 'text-[#059669] dark:text-[#10B981]'
-                        : 'text-[#0A21C0] dark:text-[#60A5FA]'
-                    }`}
-                  >
-                    %
-                  </span>
-                </div>
-                <span
-                  className={`inline-flex w-fit items-center rounded-md px-2 py-0.5 text-[11px] font-bold tabular-nums ${
-                    isFullyPaid
-                      ? 'bg-[#ECFDF5] text-[#059669] dark:bg-[#132A22] dark:text-[#10B981]'
-                      : 'bg-[#EFF1F5] text-[#475569] dark:bg-[#151821] dark:text-[#CBD5E1]'
-                  }`}
-                >
-                  {stats.paidCount}/{payments.length} {t.dashboard.statusPaid}
-                </span>
-              </div>
-
-              <div className="text-right text-xs font-bold tabular-nums">
-                <p className="text-[#047857] dark:text-[#34D399]">
-                  {t.dashboard.collectedLabel} {formatRupiah(stats.totalCollected)}
-                </p>
-                <p className="mt-0.5 text-[#B23850] dark:text-[#FDA4AF]">
-                  {t.dashboard.outstandingLabel} {formatRupiah(stats.remaining)}
-                </p>
-              </div>
-            </div>
-
-            {/* 48-Tick Barcode Progress Bar with 5ms/tick staggered wave */}
+          {/* Middle Row: Compact Ring Gauge + Slim Inline 6-Month Bar Chart */}
+          <div className="mt-2 flex items-center gap-3 sm:mt-2.5 sm:gap-4">
             <div
               role="progressbar"
               aria-valuenow={stats.progressPct}
               aria-valuemin={0}
               aria-valuemax={100}
               aria-label={t.dashboard.progressAriaLabel}
-              className="mt-5 flex h-8 items-center justify-between gap-[2px]"
+              className="relative flex h-[54px] w-[54px] shrink-0 items-center justify-center sm:h-[60px] sm:w-[60px]"
             >
-              {Array.from({ length: TICK_COUNT }).map((_, idx) => {
-                const isFilled = idx < filledTicks
+              <svg viewBox="0 0 60 60" className="h-full w-full -rotate-90" aria-hidden="true">
+                <circle
+                  cx="30"
+                  cy="30"
+                  r={RING_RADIUS}
+                  fill="none"
+                  className="stroke-[#1F6AA6]/15 dark:stroke-[#85CED1]/15"
+                  strokeWidth="5.5"
+                />
+                <circle
+                  cx="30"
+                  cy="30"
+                  r={RING_RADIUS}
+                  fill="none"
+                  className={
+                    isFullyPaid
+                      ? 'stroke-[#059669] dark:stroke-[#10B981]'
+                      : 'stroke-[#0B3D91] dark:stroke-[#00A3D9]'
+                  }
+                  strokeWidth="5.5"
+                  strokeLinecap="round"
+                  strokeDasharray={RING_CIRCUMFERENCE}
+                  strokeDashoffset={ringDashOffset}
+                  style={{ transition: 'stroke-dashoffset 280ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+                />
+              </svg>
+              <span
+                className={`font-display absolute text-[16px] leading-none font-extrabold tabular-nums sm:text-[17px] ${
+                  isFullyPaid
+                    ? 'text-[#059669] dark:text-[#10B981]'
+                    : 'text-[#07152A] dark:text-white'
+                }`}
+              >
+                {animatedProgressPct}%
+              </span>
+            </div>
+
+            <div
+              aria-label={t.dashboard.trendTitle}
+              className="flex h-[46px] flex-1 items-end gap-1 sm:h-[54px] sm:gap-1.5"
+            >
+              {trendBars.map((bar) => {
+                const isActive = bar.isCurrent || hoveredTrendId === bar.id
                 return (
-                  <span
-                    key={idx}
-                    aria-hidden="true"
-                    style={{ transitionDelay: `${idx * 5}ms` }}
-                    className={`ns-barcode-tick h-full w-[2.5px] rounded-full ${
-                      isFilled
-                        ? isFullyPaid
-                          ? 'scale-y-100 bg-[#059669] dark:bg-[#10B981]'
-                          : 'scale-y-100 bg-[#0A21C0] dark:bg-[#3B82F6]'
-                        : 'scale-y-90 bg-[#E2E5EC] dark:bg-[#2D323E]'
-                    }`}
-                  />
+                  <button
+                    key={bar.id}
+                    type="button"
+                    onClick={() => setHoveredTrendId(bar.id)}
+                    onMouseEnter={() => setHoveredTrendId(bar.id)}
+                    onMouseLeave={() => setHoveredTrendId(null)}
+                    onFocus={() => setHoveredTrendId(bar.id)}
+                    onBlur={() => setHoveredTrendId(null)}
+                    aria-label={`${bar.shortMonth}: ${formatRupiah(bar.collected)}`}
+                    className="group flex h-full flex-1 flex-col items-center justify-end gap-1"
+                  >
+                    <div className="flex w-full flex-1 items-end justify-center">
+                      {bar.collected === 0 ? (
+                        <div
+                          className={`mx-auto h-1.5 w-3 rounded-full transition-colors ${
+                            isActive
+                              ? 'bg-[#0B3D91]/55 dark:bg-[#00A3D9]/75'
+                              : 'bg-[#1F6AA6]/18 group-hover:bg-[#1F6AA6]/35 dark:bg-[#85CED1]/18 dark:group-hover:bg-[#00A3D9]/35'
+                          }`}
+                        />
+                      ) : (
+                        <div
+                          className={`mx-auto w-3 rounded-t-md transition-all duration-200 sm:w-3.5 ${
+                            isActive
+                              ? 'bg-gradient-to-t from-[#0B3D91] to-[#1F6AA6] dark:from-[#1F6AA6] dark:to-[#00A3D9]'
+                              : 'bg-[#1F6AA6]/30 group-hover:bg-[#1F6AA6]/55 dark:bg-[#00A3D9]/28 dark:group-hover:bg-[#00A3D9]/55'
+                          }`}
+                          style={{ height: `${bar.heightPct}%` }}
+                        />
+                      )}
+                    </div>
+                    <span
+                      className={`text-[10px] leading-none font-normal ${
+                        isActive
+                          ? 'font-semibold text-[#0B3D91] dark:text-[#00A3D9]'
+                          : 'text-[#475569] dark:text-[#94A3B8]'
+                      }`}
+                    >
+                      {bar.shortMonth}
+                    </span>
+                  </button>
                 )
               })}
             </div>
           </div>
 
-          {/* 1 Horizontal Row, 4 Clean Columns (Title + Big Number only) */}
-          <div className="grid grid-cols-4 divide-x divide-[#141619]/[0.08] border-t border-[#141619]/[0.06] pt-4 dark:divide-white/[0.08] dark:border-white/[0.08]">
-            <button
-              type="button"
-              onClick={() => jumpToFilter('unpaid')}
-              aria-pressed={trackerFilter === 'unpaid'}
-              className={`ns-press flex flex-col items-center justify-center px-1.5 py-2 text-center transition-opacity hover:opacity-80 ${
-                trackerFilter === 'unpaid' ? 'rounded-xl bg-[#EFF1F5] dark:bg-white/8' : ''
-              }`}
-            >
-              <span className="whitespace-nowrap text-[11.5px] font-bold text-[#475569] dark:text-[#B3B4BD]">
-                {t.dashboard.statUnpaid}
-              </span>
-              <span className="mt-1 text-[24px] leading-tight font-extrabold tabular-nums text-[#141619] dark:text-white">
-                {stats.unpaidCount}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => jumpToFilter('due_urgent')}
-              aria-pressed={trackerFilter === 'due_urgent'}
-              className={`ns-press flex flex-col items-center justify-center px-1.5 py-2 text-center transition-opacity hover:opacity-80 ${
-                trackerFilter === 'due_urgent' ? 'rounded-xl bg-[#FDF2F4] dark:bg-[#2B171D]' : ''
-              }`}
-            >
-              <span className="whitespace-nowrap text-[11.5px] font-bold text-[#B23850] dark:text-[#FDA4AF]">
-                {t.dashboard.statOverdue}
-              </span>
-              <span className="mt-1 text-[24px] leading-tight font-extrabold tabular-nums text-[#B23850] dark:text-[#FDA4AF]">
-                {dueSummary.urgentCount}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => jumpToFilter('partial')}
-              aria-pressed={trackerFilter === 'partial'}
-              className={`ns-press flex flex-col items-center justify-center px-1.5 py-2 text-center transition-opacity hover:opacity-80 ${
-                trackerFilter === 'partial' ? 'rounded-xl bg-[#FFFBEB] dark:bg-[#2B2415]' : ''
-              }`}
-            >
-              <span className="whitespace-nowrap text-[11.5px] font-bold text-[#B45309] dark:text-[#FBBF24]">
-                {t.dashboard.statPartial}
-              </span>
-              <span className="mt-1 text-[24px] leading-tight font-extrabold tabular-nums text-[#B45309] dark:text-[#FBBF24]">
-                {stats.partialCount}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => jumpToFilter('paid')}
-              aria-pressed={trackerFilter === 'paid'}
-              className={`ns-press flex flex-col items-center justify-center px-1.5 py-2 text-center transition-opacity hover:opacity-80 ${
-                trackerFilter === 'paid' ? 'rounded-xl bg-[#ECFDF5] dark:bg-[#132A22]' : ''
-              }`}
-            >
-              <span className="whitespace-nowrap text-[11.5px] font-bold text-[#047857] dark:text-[#34D399]">
-                {t.dashboard.statPaid}
-              </span>
-              <span className="mt-1 text-[24px] leading-tight font-extrabold tabular-nums text-[#047857] dark:text-[#34D399]">
-                {stats.paidCount}
-              </span>
-            </button>
-          </div>
-        </div>
-
-        {/* COL 3 (Desktop): 6-MONTH HATCHED BAR TREND + SALDO KAS WIFI CARD */}
-        <div className="hidden h-full flex-col justify-between gap-3.5 lg:flex lg:min-h-[268px]">
-          <div className="ns-card relative flex flex-1 flex-col justify-between rounded-[24px] p-5">
-            <div className="flex items-start justify-between gap-2">
-              <div className="min-w-0">
-                <h2 className="text-sm font-extrabold tracking-tight text-[#141619] dark:text-white">
-                  {t.dashboard.trendTitle}
-                </h2>
-                <p className="text-[11px] font-semibold text-[#475569] dark:text-[#B3B4BD]">
-                  {trendRangeLabel}
-                </p>
-              </div>
-              {activeTrendBar && (
-                <div className="shrink-0 rounded-md bg-[#EFF1F5] px-2.5 py-1 text-right text-[11px] font-bold tabular-nums text-[#141619] dark:bg-[#151821] dark:text-[#E2E8F0]">
-                  <span>
-                    {activeTrendBar.shortMonth}:{' '}
-                    {formatCompactRupiah(activeTrendBar.collected, language)}
-                  </span>
-                  {activeTrendBar.cashIn > 0 && (
-                    <span className="ml-1.5 text-[#047857] dark:text-[#34D399]">
-                      +{formatCompactRupiah(activeTrendBar.cashIn, language).replace(/^Rp\s*/, '')}
-                    </span>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {renderTrendChartBars(false)}
+          {/* Monthly Collection Summary (Terkumpul Emerald & Sisa Halftone Pink) */}
+          <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs font-normal tabular-nums text-[#475569] dark:text-[#94A3B8]">
+            <span>
+              {t.dashboard.collectedLabel}{' '}
+              <strong className="font-semibold text-[#059669] dark:text-[#10B981]">
+                {formatRupiah(stats.totalCollected)}
+              </strong>
+            </span>
+            <span>
+              {t.dashboard.outstandingLabel}{' '}
+              <strong className="font-semibold text-[#D9267B] dark:text-[#FF5CAE]">
+                {formatRupiah(stats.remaining)}
+              </strong>
+            </span>
           </div>
 
-          {/* Saldo Kas WiFi Card -> opens CashLedgerView */}
-          <button
-            type="button"
-            onClick={onGoToLedger}
-            className="ns-card ns-press group flex items-center justify-between gap-4 rounded-[22px] px-5 py-4 text-left transition-colors hover:border-[#0A21C0]/30"
+          {/* Bottom Symmetric Status Sub-Cards: Belum | Cicil | Lunas | Telat */}
+          <div
+            role="group"
+            aria-label={language === 'en' ? 'Status breakdown' : 'Rincian status'}
+            className="mt-2 grid grid-cols-4 gap-1.5 border-t border-[#1F6AA6]/12 pt-2 dark:border-[#00A3D9]/15"
           >
-            <div className="min-w-0">
-              <p className="truncate text-[10px] font-bold tracking-[0.07em] text-[#475569] uppercase dark:text-[#B3B4BD]">
-                {t.dashboard.cashCardTitle}
-              </p>
-              <p className="mt-1 text-[22px] leading-tight font-extrabold tabular-nums text-[#141619] dark:text-white">
+            {microStatusPills.map((pill) => {
+              const selected = trackerFilter === pill.id
+              return (
+                <button
+                  key={pill.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => jumpToFilter(pill.id)}
+                  className={`ns-press flex flex-col items-center justify-center rounded-xl px-1.5 py-2 text-center transition-colors ${
+                    selected
+                      ? pill.activeRing
+                      : 'bg-white/80 hover:bg-white dark:bg-[#0E2038]/80 dark:hover:bg-[#0E2038]'
+                  }`}
+                >
+                  <span
+                    className={`font-display text-[19px] leading-none font-extrabold tabular-nums sm:text-[20px] ${pill.accentText}`}
+                  >
+                    {pill.count}
+                  </span>
+                  <span className="mt-0.5 truncate text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
+                    {pill.label}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </section>
+
+        {/* Right Bento (lg:col-span-6): Riviera Surface (SALDO KAS WIFI Only) */}
+        <section
+          aria-label={t.dashboard.cashCardTitle}
+          className="ns-card-riviera flex flex-col justify-between rounded-[22px] p-3.5 sm:p-4 lg:col-span-6"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-medium tracking-[0.06em] text-[#1F6AA6] uppercase dark:text-[#00A3D9]">
+              {t.dashboard.cashCardTitle}
+            </p>
+            <button
+              type="button"
+              onClick={onGoToLedger}
+              aria-label={t.dashboard.openCashbook}
+              className="ns-press relative inline-flex h-5 w-5 shrink-0 items-center justify-center text-[#1F6AA6]/80 after:absolute after:-inset-2.5 hover:text-[#0B3D91] dark:text-[#00A3D9]/80 dark:hover:text-[#00A3D9]"
+            >
+              <FontAwesomeIcon
+                icon={faArrowUpRightFromSquare}
+                className="h-[14px] w-[14px]"
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+
+          <div className="mt-1.5 flex flex-wrap items-end justify-between gap-2 lg:mt-0 lg:flex-1 lg:flex-col lg:items-start lg:justify-between">
+            <div className="min-w-0 lg:my-3">
+              <p className="font-display truncate text-3xl leading-[1.02] font-black tracking-[-0.025em] tabular-nums text-[#07152A] sm:text-4xl dark:text-white">
                 {formatRupiah(animatedCashBalance)}
               </p>
+              <p className="mt-1 truncate text-xs font-normal text-[#475569] dark:text-[#94A3B8]">
+                {language === 'en'
+                  ? 'Net cash & rounding surplus'
+                  : 'Kas bersih & surplus pembulatan'}
+              </p>
             </div>
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#EFF1F5] text-[#141619] transition-colors group-hover:bg-[#141619] group-hover:text-white dark:bg-[#272B36] dark:text-white dark:group-hover:bg-white dark:group-hover:text-[#141619]">
-              <ArrowUpRight className="h-4 w-4" strokeWidth={2.2} aria-hidden="true" />
-            </span>
-          </button>
-        </div>
-      </section>
 
-      {/* DISMISSIBLE DUE DATE BANNER (compact, shown only when overdue/soon & enabled) */}
+            <button
+              type="button"
+              onClick={onGoToLedger}
+              className="ns-press relative inline-flex h-8 w-fit shrink-0 items-center rounded-full bg-[#07152A] px-4 text-xs font-semibold text-white after:absolute after:-inset-y-1.5 after:inset-x-0 hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
+            >
+              {t.dashboard.openCashbook}
+            </button>
+          </div>
+        </section>
+      </div>
+
+      {/* Dismissible Due Date Reminder Strip */}
       {showDueBanner && (
         <section
-          aria-label={
-            language === 'en' ? 'Due date reminder banner' : 'Pengingat jatuh tempo'
-          }
-          className="flex items-center justify-between gap-3 rounded-2xl border border-[#B23850]/22 bg-[#FDF2F4] py-2 pr-2 pl-4 text-xs font-semibold text-[#9F2B42] dark:border-[#F4728A]/22 dark:bg-[#2B171D] dark:text-[#FDA4AF]"
+          aria-label={language === 'en' ? 'Due date reminder' : 'Pengingat jatuh tempo'}
+          className="ns-alert-pink flex items-center justify-between gap-2 rounded-2xl py-2 pr-2 pl-3.5 text-xs font-medium text-[#D9267B] dark:text-[#FF5CAE]"
         >
           <span className="truncate">
             {t.dashboard.dueBannerPrefix} {settings.defaultDueDay} • {dueSummary.urgentCount}{' '}
             {t.dashboard.dueBannerOverdue}
           </span>
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1">
             {dueSummary.urgentCount > 0 && (
               <button
                 type="button"
                 aria-pressed={trackerFilter === 'due_urgent'}
                 onClick={() => jumpToFilter('due_urgent')}
-                className="ns-press inline-flex min-h-9 items-center rounded-full bg-[#B23850] px-3 text-[11px] font-bold text-white hover:bg-[#992B41]"
+                className="ns-press inline-flex min-h-8 items-center rounded-full bg-[#D9267B] px-3 text-[11px] font-semibold text-white hover:bg-[#BE186A] dark:bg-[#FF5CAE] dark:font-bold dark:text-[#07152A]"
               >
                 Filter ({dueSummary.urgentCount})
               </button>
@@ -1250,218 +956,235 @@ export function DashboardView({
               aria-label={
                 language === 'en' ? 'Hide due reminder' : 'Sembunyikan pengingat jatuh tempo'
               }
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full text-[#9F2B42] hover:bg-[#B23850]/15 dark:text-[#FDA4AF]"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full text-[#D9267B] hover:bg-[#FF5CAE]/15 dark:text-[#FF5CAE]"
             >
-              <X className="h-3.5 w-3.5" aria-hidden="true" />
+              <FontAwesomeIcon icon={faXmark} className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         </section>
       )}
 
-      {/* CLEAN FLAT MEMBER BILLING LIST (Zero Avatars, Zero Card-ception) */}
+      {/* ZONE 4: Floating Transaction-Style Member Billing List (NO Giant Outer White Wrapper Card) */}
       <section
         ref={trackerSectionRef}
         aria-label={language === 'en' ? 'Member billing tracker' : 'Daftar penagihan peserta'}
-        className="ns-card scroll-mt-24 overflow-hidden rounded-[24px]"
+        className="scroll-mt-24 space-y-2.5 pt-0.5"
       >
-        {/* INTEGRATED QUICK-REMIND + COPY UNPAID STRIP (inside table header) */}
-        {(quickRemindItems.length > 0 || unpaidOrPartialTotal > 0) && (
-          <div className="flex flex-col gap-2.5 border-b border-[#141619]/[0.06] bg-[#FAFBFD] px-5 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-white/[0.07] dark:bg-white/[0.015]">
-            <div className="relative min-w-0 flex-1">
-              {quickRemindItems.length > 0 ? (
-                <div className="ns-no-scrollbar flex items-center gap-2 overflow-x-auto pr-6 sm:pr-0">
-                  <span className="shrink-0 text-[11px] font-bold tracking-[0.04em] text-[#475569] uppercase dark:text-[#B3B4BD]">
-                    {t.dashboard.quickRemindLabel}
+        {/* Clean Floating Toolbar Directly on Canvas */}
+        <div className="space-y-2">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center justify-between gap-2 sm:justify-start">
+              <div className="flex items-center gap-2">
+                <h2 className="font-display text-2xl font-extrabold text-[#07152A] dark:text-white">
+                  {t.dashboard.membersSectionTitle}
+                </h2>
+                <span className="rounded-full bg-[#E6ECFB] px-2.5 py-0.5 text-xs font-semibold tabular-nums text-[#0B3D91] dark:bg-[#122846] dark:text-[#00A3D9]">
+                  {filteredPayments.length}
+                </span>
+              </div>
+
+              {unpaidOrPartialTotal > 0 && (
+                <button
+                  type="button"
+                  onClick={() => void handleCopyUnpaidList()}
+                  className="ns-press inline-flex h-8 items-center gap-1.5 rounded-full border border-[#07152A]/[0.08] bg-white px-3 text-[11px] font-medium text-[#07152A] sm:hidden dark:border-[#85CED1]/[0.12] dark:bg-[#0E2038] dark:text-white"
+                >
+                  <FontAwesomeIcon
+                    icon={copiedUnpaid ? faCheck : faCopy}
+                    className={`h-3 w-3 ${
+                      copiedUnpaid ? 'text-[#059669] dark:text-[#10B981]' : 'opacity-70'
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {copiedUnpaid ? t.dashboard.copiedUnpaidList : t.dashboard.copyUnpaidList}
                   </span>
-                  {quickRemindItems.map((item) => (
-                    <a
-                      key={item.id}
-                      href={item.waUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => handleExternalLinkClick(e, item.waUrl)}
-                      className="ns-press inline-flex min-h-9 shrink-0 items-center gap-1.5 rounded-full border border-[#141619]/8 bg-white px-3 text-xs font-bold text-[#141619] transition-colors hover:border-[#141619]/25 hover:bg-[#F4F5F7] dark:border-white/10 dark:bg-[#1D2028] dark:text-white dark:hover:bg-[#272B36]"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={`h-1.5 w-1.5 rounded-full ${
-                          item.isPartial ? 'bg-[#F59E0B]' : 'bg-[#B23850]'
-                        }`}
-                      />
-                      <span>
-                        {item.nickname} • {item.shortDue}
-                      </span>
-                    </a>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-xs font-semibold text-[#475569] dark:text-[#B3B4BD]">
-                  {unpaidOrPartialTotal}{' '}
-                  {language === 'en' ? 'members awaiting payment' : 'peserta belum lunas'}
-                </p>
+                </button>
               )}
+            </div>
+
+            <div className="relative sm:w-72">
+              <FontAwesomeIcon
+                icon={faMagnifyingGlass}
+                className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[#475569] dark:text-[#94A3B8]"
+                aria-hidden="true"
+              />
+              <input
+                data-ns-search="true"
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={t.dashboard.searchPlaceholder}
+                aria-label={t.dashboard.searchPlaceholder}
+                className="h-9 w-full rounded-xl border border-[#07152A]/[0.08] bg-white pr-8 pl-9 text-xs font-normal text-[#07152A] placeholder:text-[#64748B] sm:h-10 dark:border-[#85CED1]/[0.12] dark:bg-[#0E2038] dark:text-white dark:placeholder:text-[#94A3B8]"
+              />
+              {!searchQuery && (
+                <kbd
+                  aria-hidden="true"
+                  className="font-mono-tech pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded border border-[#07152A]/10 bg-[#F4F7FA] px-1.5 py-0.5 text-[10px] text-[#475569] sm:inline-flex dark:border-[#85CED1]/15 dark:bg-[#07152A] dark:text-[#94A3B8]"
+                >
+                  /
+                </kbd>
+              )}
+            </div>
+          </div>
+
+          {/* Horizontal Filter Pills + Desktop Copy Unpaid */}
+          <div className="flex flex-col gap-2 lg:flex-row lg:items-center lg:justify-between">
+            <div
+              className="ns-no-scrollbar flex items-center gap-1 overflow-x-auto pb-0.5 sm:flex-wrap sm:gap-1.5 sm:overflow-visible sm:pb-0"
+              role="group"
+              aria-label={language === 'en' ? 'Payment status filter' : 'Filter status pembayaran'}
+            >
+              {(
+                [
+                  { id: 'all', label: t.dashboard.filterAll, count: payments.length },
+                  { id: 'unpaid', label: t.dashboard.filterUnpaid, count: stats.unpaidCount },
+                  { id: 'partial', label: t.dashboard.filterPartial, count: stats.partialCount },
+                  { id: 'paid', label: t.dashboard.filterPaid, count: stats.paidCount },
+                  ...(dueReminderEnabled
+                    ? [
+                        {
+                          id: 'due_urgent' as const,
+                          label: t.dashboard.filterOverdue,
+                          count: dueSummary.urgentCount,
+                        },
+                      ]
+                    : []),
+                ] as { id: TrackerFilter; label: string; count: number }[]
+              ).map((tab) => {
+                const selected = trackerFilter === tab.id
+                const isOverdueTab = tab.id === 'due_urgent'
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => setTrackerFilter(tab.id)}
+                    className={`ns-press inline-flex h-8 shrink-0 items-center gap-1 rounded-full px-2.5 text-xs tabular-nums whitespace-nowrap transition-colors sm:gap-1.5 sm:px-3 ${
+                      selected
+                        ? isOverdueTab
+                          ? 'bg-[#D9267B] font-semibold text-white dark:bg-[#FF5CAE] dark:font-bold dark:text-[#07152A]'
+                          : 'bg-[#07152A] font-semibold text-white dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A]'
+                        : isOverdueTab
+                          ? 'bg-[#FF5CAE]/12 font-medium text-[#D9267B] hover:bg-[#FF5CAE]/20 dark:bg-[#FF5CAE]/15 dark:text-[#FF5CAE]'
+                          : 'border border-[#07152A]/[0.07] bg-white font-medium text-[#475569] hover:text-[#07152A] dark:border-[#85CED1]/[0.10] dark:bg-[#0E2038] dark:text-[#94A3B8] dark:hover:text-white'
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span className="opacity-75">{tab.count}</span>
+                  </button>
+                )
+              })}
             </div>
 
             {unpaidOrPartialTotal > 0 && (
               <button
                 type="button"
                 onClick={() => void handleCopyUnpaidList()}
-                className="ns-press inline-flex min-h-10 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[#141619]/10 bg-white px-3.5 text-xs font-bold text-[#141619] hover:bg-[#EFF1F5] sm:min-h-9 dark:border-white/12 dark:bg-[#1D2028] dark:text-white dark:hover:bg-[#272B36]"
+                className="ns-press hidden h-8 shrink-0 items-center gap-1.5 rounded-full border border-[#07152A]/[0.08] bg-white px-3 text-xs font-medium text-[#07152A] hover:bg-[#EEF6FF] sm:inline-flex dark:border-[#85CED1]/[0.12] dark:bg-[#0E2038] dark:text-white dark:hover:bg-[#122846]"
               >
-                {copiedUnpaid ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-[#059669] dark:text-[#34D399]" aria-hidden="true" />
-                    <span className="text-[#059669] dark:text-[#34D399]">
-                      {t.dashboard.copiedUnpaidList}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5 opacity-75" aria-hidden="true" />
-                    <span>{t.dashboard.copyUnpaidList}</span>
-                  </>
-                )}
+                <FontAwesomeIcon
+                  icon={copiedUnpaid ? faCheck : faCopy}
+                  className={`h-3 w-3 ${
+                    copiedUnpaid ? 'text-[#059669] dark:text-[#10B981]' : 'opacity-70'
+                  }`}
+                  aria-hidden="true"
+                />
+                <span className={copiedUnpaid ? 'text-[#059669] dark:text-[#10B981]' : ''}>
+                  {copiedUnpaid ? t.dashboard.copiedUnpaidList : t.dashboard.copyUnpaidList}
+                </span>
               </button>
             )}
           </div>
-        )}
 
-        {/* Filter Pills (1-row scrollable on Mobile) + Search Input with '/' shortcut hint */}
-        <div className="flex flex-col gap-3 border-b border-[#141619]/[0.06] px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 dark:border-white/[0.08]">
-          <div
-            className="ns-no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:overflow-visible sm:pb-0"
-            role="group"
-            aria-label={language === 'en' ? 'Payment status filter' : 'Filter status pembayaran'}
-          >
-            {(
-              [
-                { id: 'all', label: t.dashboard.filterAll, count: payments.length },
-                { id: 'unpaid', label: t.dashboard.filterUnpaid, count: stats.unpaidCount },
-                { id: 'partial', label: t.dashboard.filterPartial, count: stats.partialCount },
-                { id: 'paid', label: t.dashboard.filterPaid, count: stats.paidCount },
-                ...(dueReminderEnabled
-                  ? [
-                      {
-                        id: 'due_urgent' as const,
-                        label: t.dashboard.filterOverdue,
-                        count: dueSummary.urgentCount,
-                      },
-                    ]
-                  : []),
-              ] as { id: TrackerFilter; label: string; count: number }[]
-            ).map((tab) => {
-              const selected = trackerFilter === tab.id
-              const isOverdueTab = tab.id === 'due_urgent'
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => setTrackerFilter(tab.id)}
-                  className={`ns-press inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold tabular-nums whitespace-nowrap sm:min-h-9 ${
-                    selected
-                      ? isOverdueTab
-                        ? 'bg-[#B23850] text-white'
-                        : 'bg-[#141619] text-white dark:bg-white dark:text-[#141619]'
-                      : isOverdueTab
-                        ? 'border border-[#B23850]/30 bg-[#FDF2F4] text-[#9F2B42] hover:bg-[#FCE4E9] dark:border-[#F4728A]/30 dark:bg-[#2B171D] dark:text-[#FDA4AF]'
-                        : 'bg-[#EFF1F5] text-[#475569] hover:bg-[#E2E5EC] hover:text-[#141619] dark:bg-[#151821] dark:text-[#B3B4BD] dark:hover:bg-[#272B36] dark:hover:text-white'
-                  }`}
+          {/* Integrated Quick Remind Strip Directly on Canvas */}
+          {quickRemindItems.length > 0 && (
+            <div className="ns-no-scrollbar flex items-center gap-1.5 overflow-x-auto pb-0.5">
+              <span className="inline-flex shrink-0 items-center gap-1.5 text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
+                <FontAwesomeIcon
+                  icon={faPaperPlane}
+                  className="h-3 w-3 text-[#0B3D91] dark:text-[#00A3D9]"
+                  aria-hidden="true"
+                />
+                <span>{t.dashboard.quickRemindLabel}</span>
+              </span>
+              {quickRemindItems.slice(0, 5).map((item) => (
+                <a
+                  key={item.id}
+                  href={item.waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={(e) => handleExternalLinkClick(e, item.waUrl)}
+                  className="ns-press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border border-[#07152A]/[0.07] bg-white px-2.5 text-[11.5px] font-medium text-[#07152A] hover:border-[#1F6AA6]/35 dark:border-[#85CED1]/[0.10] dark:bg-[#0E2038] dark:text-white dark:hover:border-[#00A3D9]/40"
                 >
-                  <span>{tab.label}</span>
-                  <span className="opacity-80">{tab.count}</span>
-                </button>
-              )
-            })}
-          </div>
-
-          <div className="relative sm:w-64">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#475569] dark:text-[#B3B4BD]"
-              aria-hidden="true"
-            />
-            <input
-              data-ns-search="true"
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t.dashboard.searchPlaceholder}
-              aria-label={t.dashboard.searchPlaceholder}
-              className="ns-well min-h-11 w-full rounded-xl py-2 pr-9 pl-10 text-xs font-semibold text-[#141619] placeholder:text-[#475569] sm:min-h-10 dark:text-white dark:placeholder:text-[#94A3B8]"
-            />
-            {!searchQuery && (
-              <kbd
-                aria-hidden="true"
-                className="font-mono-tech pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded border border-[#141619]/12 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#475569] sm:inline-flex dark:border-white/12 dark:bg-[#1D2028] dark:text-[#94A3B8]"
-              >
-                /
-              </kbd>
-            )}
-          </div>
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 w-1.5 rounded-full ${
+                      item.isUrgent
+                        ? 'bg-[#D9267B] dark:bg-[#FF5CAE]'
+                        : item.isPartial
+                          ? 'bg-[#D97706] dark:bg-[#FBBF24]'
+                          : 'bg-[#475569] dark:bg-[#94A3B8]'
+                    }`}
+                  />
+                  <span>
+                    {item.nickname} • {item.shortDue}
+                  </span>
+                </a>
+              ))}
+            </div>
+          )}
         </div>
 
-        {/* Desktop Column Header Row (adaptive spans when dueReminderEnabled is toggled) */}
-        {members.length > 0 && filteredPayments.length > 0 && (
-          <div className="hidden border-b border-[#141619]/[0.06] bg-[#FAFBFD] px-6 py-2.5 text-[10.5px] font-bold tracking-[0.06em] text-[#475569] uppercase lg:grid lg:grid-cols-12 lg:gap-4 dark:border-white/[0.07] dark:bg-white/[0.015] dark:text-[#94A3B8]">
-            <div className={dueReminderEnabled ? 'lg:col-span-4' : 'lg:col-span-5'}>
-              {t.dashboard.colMember}
-            </div>
-            {dueReminderEnabled && <div className="lg:col-span-2">{t.dashboard.colDue}</div>}
-            <div className={dueReminderEnabled ? 'text-right lg:col-span-2' : 'text-right lg:col-span-3'}>
-              {t.dashboard.colAmount}
-            </div>
-            <div className="text-right lg:col-span-4">{t.dashboard.colStatus}</div>
-          </div>
-        )}
-
-        {/* Empty States or Flat Divider Rows */}
+        {/* Empty State or Individual Floating Participant Card Rows */}
         {members.length === 0 ? (
-          <div className="px-6 py-14 text-center">
-            <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#0A21C0] dark:bg-[#1E2952] dark:text-[#93C5FD]">
-              <Wallet className="h-6 w-6" aria-hidden="true" />
+          <div className="ns-card rounded-[20px] px-5 py-12 text-center">
+            <div className="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#E6ECFB] text-[#0B3D91] dark:bg-[#122846] dark:text-[#00A3D9]">
+              <FontAwesomeIcon icon={faWallet} className="h-5 w-5" aria-hidden="true" />
             </div>
-            <h3 className="mt-4 text-lg font-extrabold text-[#141619] dark:text-white">
+            <h3 className="font-display mt-3 text-xl font-extrabold text-[#07152A] dark:text-white">
               {t.dashboard.emptyTitle}
             </h3>
-            <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#475569] dark:text-[#B3B4BD]">
+            <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed font-normal text-[#475569] dark:text-[#94A3B8]">
               {t.dashboard.emptyDesc}
             </p>
-            <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
               <button
                 type="button"
                 onClick={onOpenQuickAdd}
-                className="ns-press inline-flex min-h-11 items-center gap-2 rounded-full bg-[#141619] px-5 text-xs font-bold text-white hover:bg-[#232730] dark:bg-white dark:text-[#141619]"
+                className="ns-press inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#07152A] px-5 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
               >
-                <UserPlus className="h-4 w-4" aria-hidden="true" />
+                <FontAwesomeIcon icon={faUserPlus} className="h-3.5 w-3.5" aria-hidden="true" />
                 {t.dashboard.addManual}
               </button>
               <button
                 type="button"
                 onClick={onOpenImport}
-                className="ns-press inline-flex min-h-11 items-center gap-2 rounded-full border border-[#141619]/12 bg-white px-5 text-xs font-bold text-[#141619] hover:bg-[#F4F5F7] dark:border-white/15 dark:bg-[#141619] dark:text-white"
+                className="ns-press inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#07152A]/12 bg-white px-5 text-xs font-medium text-[#07152A] hover:bg-[#EEF6FF] dark:border-[#85CED1]/16 dark:bg-[#0E2038] dark:text-white dark:hover:bg-[#122846]"
               >
-                <Upload className="h-4 w-4" aria-hidden="true" />
+                <FontAwesomeIcon icon={faFileImport} className="h-3.5 w-3.5" aria-hidden="true" />
                 {t.dashboard.importFile}
               </button>
             </div>
           </div>
         ) : filteredPayments.length === 0 ? (
-          <div className="px-6 py-12 text-center">
-            <p className="text-sm font-medium text-[#475569] dark:text-[#B3B4BD]">
+          <div className="ns-card rounded-[20px] px-5 py-10 text-center">
+            <p className="text-sm font-normal text-[#475569] dark:text-[#94A3B8]">
               {t.dashboard.emptyFilter}
             </p>
             {trackerFilter !== 'all' && (
               <button
                 type="button"
                 onClick={() => setTrackerFilter('all')}
-                className="ns-press mt-3 inline-flex min-h-11 items-center rounded-full bg-[#141619] px-4 text-xs font-bold text-white dark:bg-white dark:text-[#141619]"
+                className="ns-press mt-3 inline-flex min-h-10 items-center rounded-full bg-[#07152A] px-4 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
               >
                 {t.dashboard.showAll}
               </button>
             )}
           </div>
         ) : (
-          <ul className="divide-y divide-[#141619]/[0.06] dark:divide-white/[0.08]">
+          <ul>
             {filteredPayments.map((payment) => {
               const member = memberMap.get(payment.memberId)
               const dueEval = dueEvaluationMap.get(payment.id)
@@ -1507,128 +1230,124 @@ export function DashboardView({
                 dueEval &&
                 (dueEval.category === 'overdue' || dueEval.category === 'today')
 
-              const leftBorderClass = isUrgentDue
-                ? 'border-l-[#B23850] dark:border-l-[#F4728A]'
-                : payment.status === 'paid'
-                  ? 'border-l-[#059669] dark:border-l-[#10B981]'
+              const statusIcon =
+                payment.status === 'paid'
+                  ? faCircleCheck
                   : payment.status === 'partial'
-                    ? 'border-l-[#F59E0B] dark:border-l-[#FBBF24]'
-                    : 'border-l-transparent'
+                    ? faCircleHalfStroke
+                    : isUrgentDue
+                      ? faTriangleExclamation
+                      : faClock
+
+              const iconSquircleClass =
+                payment.status === 'paid'
+                  ? 'bg-[#059669]/10 text-[#059669] dark:bg-[#10B981]/15 dark:text-[#10B981]'
+                  : payment.status === 'partial'
+                    ? 'bg-[#D97706]/10 text-[#D97706] dark:bg-[#FBBF24]/15 dark:text-[#FBBF24]'
+                    : isUrgentDue
+                      ? 'bg-[#FF5CAE]/12 text-[#D9267B] dark:bg-[#FF5CAE]/15 dark:text-[#FF5CAE]'
+                      : 'bg-[#ECF5F7] text-[#475569] dark:bg-[#122846] dark:text-[#94A3B8]'
 
               return (
                 <li
                   key={payment.id}
-                  className={`border-l-[3px] px-5 py-4 transition-colors hover:bg-[#F8F9FB] sm:px-6 dark:hover:bg-white/[0.02] ${leftBorderClass}`}
+                  className="ns-card mb-2.5 rounded-[18px] p-3.5 transition-colors hover:border-[#1F6AA6]/30 dark:hover:border-[#00A3D9]/35"
                 >
-                  <div className="grid grid-cols-1 items-center gap-3 lg:grid-cols-12 lg:gap-4">
-                    {/* 1. Name & Optional Sub-label */}
-                    <div
-                      className={`flex items-center justify-between gap-3 lg:block ${
-                        dueReminderEnabled ? 'lg:col-span-4' : 'lg:col-span-5'
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <p className="truncate text-[17px] leading-snug font-bold text-[#141619] lg:text-[18px] dark:text-white">
-                          {member?.fullName ??
-                            (language === 'en' ? 'Unknown member' : 'Anggota tidak ditemukan')}
-                        </p>
-                        {institution && (
-                          <p className="mt-0.5 truncate text-[12px] font-medium text-[#475569] dark:text-[#B3B4BD]">
-                            {institution}
-                          </p>
-                        )}
+                  <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                    {/* Left: 40x40px Solid Status Icon Squircle (Zero Human Avatars) + Darker Grotesque 800 Name + Org */}
+                    <div className="flex min-w-0 flex-1 items-center justify-between gap-2.5">
+                      <div className="flex min-w-0 items-center gap-3">
+                        <span
+                          aria-hidden="true"
+                          className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${iconSquircleClass}`}
+                        >
+                          <FontAwesomeIcon icon={statusIcon} className="h-[17px] w-[17px]" />
+                        </span>
+
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <p className="font-display truncate text-[17px] leading-[1.08] font-extrabold text-[#07152A] dark:text-white">
+                              {member?.fullName ??
+                                (language === 'en' ? 'Unknown member' : 'Anggota tidak ditemukan')}
+                            </p>
+                            {dueReminderEnabled && dueEval && (
+                              <span
+                                className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                                  payment.status !== 'paid' &&
+                                  (dueEval.category === 'overdue' || dueEval.category === 'today')
+                                    ? 'bg-[#FF5CAE]/12 text-[#D9267B] dark:bg-[#FF5CAE]/15 dark:text-[#FF5CAE]'
+                                    : dueEval.isCustom
+                                      ? 'bg-[#E6ECFB] text-[#0B3D91] dark:bg-[#122846] dark:text-[#00A3D9]'
+                                      : 'bg-[#EEF6FF] text-[#475569] dark:bg-[#0A1A30] dark:text-[#94A3B8]'
+                                }`}
+                              >
+                                {payment.status !== 'paid' &&
+                                (dueEval.category === 'overdue' || dueEval.category === 'today')
+                                  ? dueEval.badgeLabel
+                                  : dueEval.isCustom
+                                    ? `${t.dashboard.dueCustom} ${dueEval.effectiveDay}`
+                                    : `${t.dashboard.dueDefault} ${dueEval.effectiveDay}`}
+                              </span>
+                            )}
+                          </div>
+                          {institution && (
+                            <p className="mt-0.5 truncate text-xs font-normal text-[#475569] dark:text-[#94A3B8]">
+                              {institution}
+                            </p>
+                          )}
+                        </div>
                       </div>
 
-                      {/* Mobile right-aligned amount (shows Sisa ONLY for partial) */}
+                      {/* Mobile Right-Aligned Amount (Sisa shown ONLY when status === 'partial') */}
                       <div className="shrink-0 text-right lg:hidden">
-                        <p className="text-sm font-extrabold tabular-nums text-[#141619] dark:text-white">
+                        <p className="font-display text-[19px] leading-none font-extrabold tabular-nums text-[#07152A] dark:text-white">
                           {payment.status === 'partial'
-                            ? `${formatRupiah(payment.paidAmount)} / ${formatCompactRupiah(payment.calculatedAmount, language).replace(/^Rp\s*/, '')}`
+                            ? formatRupiah(payment.paidAmount)
                             : formatRupiah(payment.calculatedAmount)}
                         </p>
-                        {payment.status === 'paid' && payment.paidAt ? (
-                          <p className="text-[11px] font-semibold text-[#047857] dark:text-[#34D399]">
-                            {t.dashboard.paidOnLabel} {formatShortDate(payment.paidAt, language)}
-                          </p>
-                        ) : payment.status === 'partial' && remaining > 0 ? (
-                          <p className="text-[11px] font-semibold tabular-nums text-[#B45309] dark:text-[#FBBF24]">
+                        {payment.status === 'partial' && remaining > 0 ? (
+                          <p className="mt-0.5 text-[11px] font-medium tabular-nums text-[#D9267B] dark:text-[#FF5CAE]">
                             {t.dashboard.remainingLabel} {formatRupiah(remaining)}
+                          </p>
+                        ) : payment.status === 'paid' && payment.paidAt ? (
+                          <p className="mt-0.5 text-[11px] font-normal tabular-nums text-[#059669] dark:text-[#10B981]">
+                            {formatShortDate(payment.paidAt, language)}
                           </p>
                         ) : null}
                       </div>
                     </div>
 
-                    {/* 2. Due Date Chips (rendered ONLY when dueReminderEnabled) */}
-                    {dueReminderEnabled && (
-                      <div className="flex flex-wrap items-center gap-1.5 lg:col-span-2">
-                        {dueEval && (
-                          <>
-                            <span
-                              className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-bold ${
-                                dueEval.isCustom
-                                  ? 'bg-[#EEF2FF] text-[#0A21C0] dark:bg-[#1E2952] dark:text-[#93C5FD]'
-                                  : 'bg-[#EFF1F5] text-[#475569] dark:bg-[#252A35] dark:text-[#CBD5E1]'
-                              }`}
-                            >
-                              {dueEval.isCustom
-                                ? `${t.dashboard.dueCustom} ${dueEval.effectiveDay}`
-                                : `${t.dashboard.dueDefault} ${dueEval.effectiveDay}`}
-                            </span>
-                            {payment.status !== 'paid' &&
-                              (dueEval.category === 'overdue' ||
-                                dueEval.category === 'today' ||
-                                dueEval.category === 'soon') && (
-                                <span
-                                  className={`inline-flex items-center rounded-md px-2 py-0.5 text-[11px] font-bold ${
-                                    dueEval.category === 'overdue' || dueEval.category === 'today'
-                                      ? 'bg-[#FDF2F4] text-[#9F2B42] dark:bg-[#2B171D] dark:text-[#FDA4AF]'
-                                      : 'bg-[#FFFBEB] text-[#92400E] dark:bg-[#2B2415] dark:text-[#FBBF24]'
-                                  }`}
-                                >
-                                  {dueEval.badgeLabel}
-                                </span>
-                              )}
-                          </>
-                        )}
+                    {/* Right: Desktop Amount + Solid Non-Glass Segmented Pill + Solid Tagih WA / Ghost + No. WA */}
+                    <div className="flex flex-wrap items-center justify-between gap-2.5 lg:shrink-0 lg:justify-end">
+                      <div className="hidden min-w-[116px] text-right lg:block">
+                        <p className="font-display text-[19px] leading-none font-extrabold tabular-nums text-[#07152A] dark:text-white">
+                          {payment.status === 'partial'
+                            ? formatRupiah(payment.paidAmount)
+                            : formatRupiah(payment.calculatedAmount)}
+                        </p>
+                        {payment.status === 'partial' && remaining > 0 ? (
+                          <p className="mt-0.5 text-[11px] font-medium tabular-nums text-[#D9267B] dark:text-[#FF5CAE]">
+                            {t.dashboard.remainingLabel} {formatRupiah(remaining)}
+                          </p>
+                        ) : payment.status === 'paid' && payment.paidAt ? (
+                          <p className="mt-0.5 text-[11px] font-normal tabular-nums text-[#059669] dark:text-[#10B981]">
+                            {formatShortDate(payment.paidAt, language)}
+                          </p>
+                        ) : null}
                       </div>
-                    )}
 
-                    {/* 3. Amount & Remaining (partial only) / Paid Date (Desktop right-aligned) */}
-                    <div
-                      className={`hidden lg:block lg:text-right ${
-                        dueReminderEnabled ? 'lg:col-span-2' : 'lg:col-span-3'
-                      }`}
-                    >
-                      <p className="text-[14px] font-extrabold tabular-nums text-[#141619] dark:text-white">
-                        {payment.status === 'partial'
-                          ? `${formatRupiah(payment.paidAmount)} / ${formatCompactRupiah(payment.calculatedAmount, language).replace(/^Rp\s*/, '')}`
-                          : formatRupiah(payment.calculatedAmount)}
-                      </p>
-                      {payment.status === 'paid' && payment.paidAt ? (
-                        <p className="mt-0.5 text-[11.5px] font-semibold text-[#047857] dark:text-[#34D399]">
-                          {t.dashboard.paidOnLabel} {formatShortDate(payment.paidAt, language)}
-                        </p>
-                      ) : payment.status === 'partial' && remaining > 0 ? (
-                        <p className="mt-0.5 text-[11.5px] font-semibold tabular-nums text-[#B45309] dark:text-[#FBBF24]">
-                          {t.dashboard.remainingLabel} {formatRupiah(remaining)} (DP)
-                        </p>
-                      ) : null}
-                    </div>
-
-                    {/* 4. Clean Solid Matte Segmented Status Control + Tagih WA / Quiet '+ No. WA' Ghost */}
-                    <div className="flex items-center justify-between gap-2 lg:col-span-4 lg:justify-end">
+                      {/* Solid Non-Glass Segmented Status Pill (Belum | Cicil | Lunas) */}
                       <div
                         role="group"
                         aria-label={`${language === 'en' ? 'Payment status' : 'Status bayar'} ${member?.fullName ?? ''}`}
-                        className="relative grid grid-cols-3 items-center rounded-full border border-[#141619]/[0.07] bg-[#EFF1F5] p-1 dark:border-white/[0.07] dark:bg-[#151821]"
+                        className="relative grid grid-cols-3 items-center rounded-xl border border-[#0B3D91]/[0.10] bg-[#EEF6FF] p-1 dark:border-white/[0.08] dark:bg-[#0A1A30]"
                       >
                         <span
                           aria-hidden="true"
-                          className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-full border border-[#141619]/[0.06] bg-white shadow-xs dark:border-white/[0.08] dark:bg-[#262B36]"
+                          className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] rounded-lg bg-white shadow-2xs dark:bg-[#173256]"
                           style={{
                             transform: `translate3d(${activeSegmentIndex * 100}%, 0, 0)`,
-                            transition: 'transform 220ms cubic-bezier(0.22, 1, 0.36, 1)',
-                            willChange: 'transform',
+                            transition: 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)',
                           }}
                         />
 
@@ -1639,16 +1358,16 @@ export function DashboardView({
                             setEditingPartialId(null)
                             void onUpdatePayment(payment, 0, 'unpaid')
                           }}
-                          className={`relative z-10 inline-flex min-h-9 items-center justify-center gap-1 rounded-full px-2.5 text-[11.5px] font-bold transition-colors sm:min-h-8 sm:px-3 ${
+                          className={`relative z-10 inline-flex min-h-8 items-center justify-center gap-1 rounded-lg px-2.5 text-[11.5px] transition-colors ${
                             activeSegmentIndex === 0
-                              ? 'text-[#141619] dark:text-white'
-                              : 'text-[#475569] hover:text-[#141619] dark:text-[#94A3B8] dark:hover:text-white'
+                              ? 'font-semibold text-[#07152A] dark:text-white'
+                              : 'font-normal text-[#475569] hover:text-[#07152A] dark:text-[#94A3B8] dark:hover:text-white'
                           }`}
                         >
                           {activeSegmentIndex === 0 && (
                             <span
                               aria-hidden="true"
-                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#B23850]"
+                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#475569] dark:bg-[#94A3B8]"
                             />
                           )}
                           <span>{t.dashboard.statusUnpaid}</span>
@@ -1658,16 +1377,16 @@ export function DashboardView({
                           type="button"
                           aria-pressed={activeSegmentIndex === 1}
                           onClick={() => startPartialEdit(payment)}
-                          className={`relative z-10 inline-flex min-h-9 items-center justify-center gap-1 rounded-full px-2.5 text-[11.5px] font-bold transition-colors sm:min-h-8 sm:px-3 ${
+                          className={`relative z-10 inline-flex min-h-8 items-center justify-center gap-1 rounded-lg px-2.5 text-[11.5px] transition-colors ${
                             activeSegmentIndex === 1
-                              ? 'text-[#141619] dark:text-white'
-                              : 'text-[#475569] hover:text-[#141619] dark:text-[#94A3B8] dark:hover:text-white'
+                              ? 'font-semibold text-[#07152A] dark:text-white'
+                              : 'font-normal text-[#475569] hover:text-[#07152A] dark:text-[#94A3B8] dark:hover:text-white'
                           }`}
                         >
                           {activeSegmentIndex === 1 && (
                             <span
                               aria-hidden="true"
-                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#F59E0B]"
+                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#D97706] dark:bg-[#FBBF24]"
                             />
                           )}
                           <span>{t.dashboard.statusPartial}</span>
@@ -1685,33 +1404,38 @@ export function DashboardView({
                               payment.notes,
                             )
                           }}
-                          className={`relative z-10 inline-flex min-h-9 items-center justify-center gap-1 rounded-full px-2.5 text-[11.5px] font-bold transition-colors sm:min-h-8 sm:px-3 ${
+                          className={`relative z-10 inline-flex min-h-8 items-center justify-center gap-1 rounded-lg px-2.5 text-[11.5px] transition-colors ${
                             activeSegmentIndex === 2
-                              ? 'text-[#141619] dark:text-white'
-                              : 'text-[#475569] hover:text-[#141619] dark:text-[#94A3B8] dark:hover:text-white'
+                              ? 'font-semibold text-[#07152A] dark:text-white'
+                              : 'font-normal text-[#475569] hover:text-[#07152A] dark:text-[#94A3B8] dark:hover:text-white'
                           }`}
                         >
                           {activeSegmentIndex === 2 && (
                             <span
                               aria-hidden="true"
-                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#10B981]"
+                              className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#059669] dark:bg-[#10B981]"
                             />
                           )}
                           <span>{t.dashboard.statusPaid}</span>
                         </button>
                       </div>
 
-                      {/* Tagih WA (when WA exists) or Quiet Neutral '+ No. WA' ghost button */}
-                      <div className="flex min-w-[84px] justify-end">
+                      {/* Solid Tagih WA Button or Calm Ghost + No. WA Button */}
+                      <div className="flex min-w-[92px] justify-end">
                         {payment.status === 'paid' ? null : waUrl ? (
                           <a
                             href={waUrl}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => handleExternalLinkClick(e, waUrl)}
-                            className="ns-press inline-flex min-h-10 items-center justify-center rounded-full bg-[#141619] px-4 text-xs font-bold text-white hover:bg-[#232730] sm:px-4.5 dark:bg-white dark:text-[#141619] dark:hover:bg-[#E2E8F0]"
+                            className="ns-press inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full bg-[#07152A] px-3.5 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
                           >
-                            {t.dashboard.remindWa}
+                            <FontAwesomeIcon
+                              icon={faPaperPlane}
+                              className="h-3 w-3"
+                              aria-hidden="true"
+                            />
+                            <span>{t.dashboard.remindWa}</span>
                           </a>
                         ) : member && isEditingWa ? (
                           <div className="flex items-center gap-1.5">
@@ -1729,12 +1453,12 @@ export function DashboardView({
                                   setEditingWaMemberId(null)
                                 }
                               }}
-                              className="ns-well h-10 w-28 rounded-xl px-3 font-mono-tech text-xs text-[#141619] dark:text-white"
+                              className="ns-well h-9 w-28 rounded-xl px-2.5 font-mono-tech text-xs text-[#07152A] dark:text-white"
                             />
                             <button
                               type="button"
                               onClick={() => void saveQuickWa(member.id)}
-                              className="ns-press inline-flex h-10 items-center rounded-xl bg-[#0A21C0] px-3 text-xs font-bold text-white dark:bg-[#2563EB]"
+                              className="ns-press inline-flex h-9 items-center rounded-xl bg-[#07152A] px-2.5 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
                             >
                               OK
                             </button>
@@ -1746,7 +1470,7 @@ export function DashboardView({
                               setEditingWaMemberId(member.id)
                               setQuickWaInput(member.whatsapp || '')
                             }}
-                            className="ns-press inline-flex min-h-10 items-center rounded-lg px-2.5 text-xs font-semibold text-[#475569] transition-colors hover:bg-[#EFF1F5] hover:text-[#141619] dark:text-[#94A3B8] dark:hover:bg-white/10 dark:hover:text-white"
+                            className="ns-press inline-flex min-h-9 items-center rounded-full px-3 text-xs font-medium text-[#475569] hover:bg-[#EEF6FF] hover:text-[#07152A] dark:text-[#94A3B8] dark:hover:bg-[#122846] dark:hover:text-white"
                           >
                             {t.dashboard.addWaGhost}
                           </button>
@@ -1755,13 +1479,13 @@ export function DashboardView({
                     </div>
                   </div>
 
-                  {/* Inline Partial (DP / Cicil) Editor */}
+                  {/* Inline Partial (Cicil) Payment Form */}
                   {isEditingPartial && (
-                    <div className="ns-modal-panel mt-3 flex flex-wrap items-end gap-2.5 rounded-2xl border border-[#F59E0B]/30 bg-[#FFFBEB] p-3.5 dark:border-[#FBBF24]/25 dark:bg-[#262013]">
+                    <div className="ns-alert-amber ns-modal-panel mt-3 flex flex-wrap items-end gap-2.5 rounded-2xl p-3">
                       <div>
                         <label
                           htmlFor={`dp-amount-${payment.id}`}
-                          className="block text-[11px] font-bold text-[#92400E] dark:text-[#FCD34D]"
+                          className="block text-[11px] font-medium text-[#B45309] dark:text-[#FBBF24]"
                         >
                           {t.dashboard.dpAmountLabel}
                         </label>
@@ -1774,13 +1498,13 @@ export function DashboardView({
                           onChange={(e) =>
                             setPartialAmountInput(e.target.value.replace(/[^\d]/g, ''))
                           }
-                          className="mt-1 min-h-11 w-36 rounded-xl border border-[#141619]/12 bg-white px-3 text-sm font-bold tabular-nums text-[#141619] dark:border-white/15 dark:bg-[#141619] dark:text-white"
+                          className="mt-1 h-10 w-32 rounded-xl border border-[#07152A]/12 bg-white px-3 text-sm font-semibold tabular-nums text-[#07152A] dark:border-white/12 dark:bg-[#0A1A30] dark:text-white"
                         />
                       </div>
-                      <div className="min-w-[160px] flex-1">
+                      <div className="min-w-[140px] flex-1">
                         <label
                           htmlFor={`dp-notes-${payment.id}`}
-                          className="block text-[11px] font-bold text-[#92400E] dark:text-[#FCD34D]"
+                          className="block text-[11px] font-medium text-[#B45309] dark:text-[#FBBF24]"
                         >
                           {t.dashboard.dpNotesLabel}
                         </label>
@@ -1788,23 +1512,23 @@ export function DashboardView({
                           id={`dp-notes-${payment.id}`}
                           type="text"
                           value={partialNotesInput}
-                          placeholder={language === 'en' ? 'Installment 1' : 'DP tahap 1'}
+                          placeholder={language === 'en' ? 'Installment 1' : 'Cicilan tahap 1'}
                           onChange={(e) => setPartialNotesInput(e.target.value)}
-                          className="mt-1 min-h-11 w-full rounded-xl border border-[#141619]/12 bg-white px-3 text-sm text-[#141619] dark:border-white/15 dark:bg-[#141619] dark:text-white"
+                          className="mt-1 h-10 w-full rounded-xl border border-[#07152A]/12 bg-white px-3 text-sm font-normal text-[#07152A] dark:border-white/12 dark:bg-[#0A1A30] dark:text-white"
                         />
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-1.5">
                         <button
                           type="button"
                           onClick={() => void commitPartialPayment(payment)}
-                          className="ns-press inline-flex min-h-11 items-center rounded-full bg-[#141619] px-4 text-xs font-bold text-white hover:bg-[#232730] dark:bg-white dark:text-[#141619]"
+                          className="ns-press inline-flex h-10 items-center rounded-full bg-[#07152A] px-4 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
                         >
                           {t.dashboard.dpSave}
                         </button>
                         <button
                           type="button"
                           onClick={() => setEditingPartialId(null)}
-                          className="ns-press inline-flex min-h-11 items-center rounded-full border border-[#141619]/15 bg-white px-3.5 text-xs font-bold text-[#475569] dark:border-white/15 dark:bg-[#1D2028] dark:text-[#B3B4BD]"
+                          className="ns-press inline-flex h-10 items-center rounded-full border border-[#07152A]/12 bg-white px-3 text-xs font-medium text-[#475569] dark:border-[#85CED1]/16 dark:bg-[#0E2038] dark:text-[#94A3B8]"
                         >
                           {t.header.cancel}
                         </button>
@@ -1817,6 +1541,105 @@ export function DashboardView({
           </ul>
         )}
       </section>
+
+      {/* Portaled Bill & Rounding Modal (z-[70]) */}
+      {billEditorOpen &&
+        activePeriod &&
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="edit-bill-dialog-title"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setBillEditorOpen(false)
+            }}
+            className="ns-modal-backdrop fixed inset-0 z-[70] flex items-center justify-center bg-[#07152A]/80 p-4"
+          >
+            <div
+              ref={billDialogRef}
+              className="ns-card ns-modal-panel w-full max-w-sm rounded-[24px] p-5 shadow-2xl"
+            >
+              <div className="mb-3.5 flex items-center justify-between">
+                <h3
+                  id="edit-bill-dialog-title"
+                  className="font-display text-xl font-extrabold text-[#07152A] dark:text-white"
+                >
+                  {t.dashboard.editBillTitle}
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setBillEditorOpen(false)}
+                  aria-label={language === 'en' ? 'Close dialog' : 'Tutup dialog'}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#EEF6FF] text-[#475569] hover:text-[#07152A] dark:bg-[#0A1A30] dark:text-[#94A3B8] dark:hover:text-white"
+                >
+                  <FontAwesomeIcon icon={faXmark} className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <form onSubmit={(e) => void handleBillSubmit(e)} className="space-y-3">
+                <div>
+                  <label
+                    htmlFor="hero-bill-input"
+                    className="block text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]"
+                  >
+                    {t.dashboard.totalBillLabel} (Rp)
+                  </label>
+                  <div className="mt-1.5 flex gap-2">
+                    <input
+                      id="hero-bill-input"
+                      type="text"
+                      inputMode="numeric"
+                      placeholder="350000"
+                      value={billInput}
+                      onChange={(e) =>
+                        setBillDraft({
+                          periodKey: activePeriodKey,
+                          value: e.target.value.replace(/[^\d]/g, ''),
+                        })
+                      }
+                      className="ns-well h-11 flex-1 rounded-xl px-3.5 text-sm font-semibold tabular-nums text-[#07152A] dark:text-white"
+                    />
+                    <button
+                      type="submit"
+                      disabled={savingConfig}
+                      className="ns-press ns-disabled-btn inline-flex h-11 shrink-0 items-center rounded-full bg-[#07152A] px-5 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
+                    >
+                      {t.dashboard.apply}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="border-t border-[#07152A]/[0.07] pt-3 dark:border-[#85CED1]/[0.10]">
+                  <span className="block text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
+                    {language === 'en' ? 'Rounding Step' : 'Pembulatan per Orang'}
+                  </span>
+                  <div className="ns-well mt-1.5 grid grid-cols-3 rounded-xl p-1">
+                    {([0, 500, 1000] as RoundingStep[]).map((step) => (
+                      <button
+                        key={step}
+                        type="button"
+                        aria-pressed={activePeriod.roundingStep === step}
+                        onClick={() => void handleRoundingChange(step)}
+                        className={`min-h-9 rounded-lg px-2 text-xs tabular-nums transition-colors ${
+                          activePeriod.roundingStep === step
+                            ? 'bg-[#07152A] font-semibold text-white dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A]'
+                            : 'font-normal text-[#475569] hover:text-[#07152A] dark:text-[#94A3B8] dark:hover:text-white'
+                        }`}
+                      >
+                        {step === 0
+                          ? language === 'en'
+                            ? 'None'
+                            : 'Tanpa'
+                          : `Rp ${formatNumberId(step)}`}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>,
+          document.body,
+        )}
     </div>
   )
 }

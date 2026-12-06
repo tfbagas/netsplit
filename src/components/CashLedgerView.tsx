@@ -1,4 +1,14 @@
-import { Check, ChevronDown, Plus, Trash2 } from 'lucide-react'
+import {
+  faArrowDown,
+  faArrowUp,
+  faCheck,
+  faChevronDown,
+  faCoins,
+  faPlus,
+  faTrash,
+  faWallet,
+} from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { Translations } from '../i18n/translations'
 import type { AppLanguage, BillingPeriod, CashLedgerEntry } from '../types'
@@ -115,77 +125,100 @@ export function CashLedgerView({
   }
 
   return (
-    <div className="space-y-5">
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="ns-hero-gradient rounded-[22px] p-5 text-white">
-          <p className="text-[11px] font-bold tracking-[0.06em] text-white/80 uppercase">
-            {t.ledger.balance}
-          </p>
-          <p className="mt-2 text-2xl font-extrabold tabular-nums text-white">
-            {formatRupiah(summary.balance)}
-          </p>
-        </div>
+    <div className="space-y-3.5 pb-28 lg:space-y-4 lg:pb-10">
+      {/* Net Balance Strip + Side-by-Side Riviera Inflow (Emerald) & Outflow (Halftone Pink) Summary Cards */}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+        <section
+          aria-label={t.ledger.balance}
+          className="ns-hero-gradient flex items-center justify-between gap-3 rounded-[22px] p-4 text-white shadow-[0_12px_28px_-12px_rgba(11,61,145,0.42)] sm:p-5 lg:col-span-4"
+        >
+          <div className="min-w-0">
+            <p className="text-[11px] font-medium tracking-[0.06em] text-white/90 uppercase">
+              {t.ledger.balance}
+            </p>
+            <p className="font-display mt-1.5 truncate text-3xl leading-[1.02] font-black tabular-nums text-white sm:text-4xl">
+              {formatRupiah(summary.balance)}
+            </p>
+            <p className="mt-2 text-xs font-normal tabular-nums text-white/90">
+              {t.ledger.fromRounding}: +{formatRupiah(summary.surplusTotal)}
+            </p>
+          </div>
+          <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-white/20 bg-[#07152A]/28 text-white">
+            <FontAwesomeIcon icon={faWallet} className="h-5 w-5" aria-hidden="true" />
+          </span>
+        </section>
 
-        <div className="ns-card rounded-[22px] p-5">
-          <p className="text-[11px] font-bold tracking-[0.06em] text-[#475569] uppercase dark:text-[#B3B4BD]">
-            {t.ledger.fromRounding}
-          </p>
-          <p className="mt-2 text-2xl font-extrabold tabular-nums text-[#0A21C0] dark:text-[#60A5FA]">
-            +{formatRupiah(summary.surplusTotal)}
-          </p>
-        </div>
+        {/* Side-by-Side Riviera Summary Cards */}
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:col-span-8">
+          <section className="ns-card-riviera flex flex-col justify-between rounded-[22px] p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[#1F6AA6] dark:text-[#00A3D9]">
+                {t.ledger.inflowLabel}
+              </span>
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/85 text-[#059669] dark:bg-[#0E2038] dark:text-[#10B981]">
+                <FontAwesomeIcon icon={faArrowDown} className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </div>
+            <p className="font-display mt-2.5 truncate text-2xl leading-[1.02] font-black tabular-nums text-[#059669] sm:text-3xl dark:text-[#10B981]">
+              +{formatRupiah(summary.surplusTotal + summary.manualIn)}
+            </p>
+            <p className="mt-1 truncate text-[11px] font-normal tabular-nums text-[#475569] dark:text-[#94A3B8]">
+              {t.ledger.manualIn}: {formatRupiah(summary.manualIn)}
+            </p>
+          </section>
 
-        <div className="ns-card rounded-[22px] p-5">
-          <p className="text-[11px] font-bold tracking-[0.06em] text-[#475569] uppercase dark:text-[#B3B4BD]">
-            {t.ledger.manualIn}
-          </p>
-          <p className="mt-2 text-2xl font-extrabold tabular-nums text-[#047857] dark:text-[#34D399]">
-            +{formatRupiah(summary.manualIn)}
-          </p>
+          <section className="ns-card-riviera flex flex-col justify-between rounded-[22px] p-4 sm:p-5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-medium text-[#1F6AA6] dark:text-[#00A3D9]">
+                {t.ledger.outflowLabel}
+              </span>
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-white/85 text-[#D9267B] dark:bg-[#0E2038] dark:text-[#FF5CAE]">
+                <FontAwesomeIcon icon={faArrowUp} className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+            </div>
+            <p className="font-display mt-2.5 truncate text-2xl leading-[1.02] font-black tabular-nums text-[#D9267B] sm:text-3xl dark:text-[#FF5CAE]">
+              -{formatRupiah(summary.manualOut)}
+            </p>
+            <p className="mt-1 truncate text-[11px] font-normal tabular-nums text-[#475569] dark:text-[#94A3B8]">
+              {sortedEntries.filter((e) => e.type === 'manual_out').length}{' '}
+              {language === 'en' ? 'entries' : 'transaksi'}
+            </p>
+          </section>
         </div>
+      </div>
 
-        <div className="ns-card rounded-[22px] p-5">
-          <p className="text-[11px] font-bold tracking-[0.06em] text-[#475569] uppercase dark:text-[#B3B4BD]">
-            {t.ledger.manualOut}
-          </p>
-          <p className="mt-2 text-2xl font-extrabold tabular-nums text-[#B23850] dark:text-[#FDA4AF]">
-            -{formatRupiah(summary.manualOut)}
-          </p>
-        </div>
-      </section>
-
-      <section aria-labelledby="add-ledger-heading" className="ns-card rounded-[24px] p-5 sm:p-6">
+      {/* 1-Row Quick Cash Entry Form */}
+      <section aria-labelledby="add-ledger-heading" className="ns-card rounded-[20px] p-4">
         <h2
           id="add-ledger-heading"
-          className="text-base font-extrabold text-[#141619] dark:text-white"
+          className="font-display text-xl font-extrabold text-[#07152A] dark:text-white"
         >
           {t.ledger.addTitle}
         </h2>
 
         {formError && (
-          <p role="alert" className="mt-2.5 text-xs font-bold text-[#B23850] dark:text-[#FDA4AF]">
+          <p role="alert" className="mt-2 text-xs font-medium text-[#D9267B] dark:text-[#FF5CAE]">
             {formError}
           </p>
         )}
 
-        {/* Compact 1-Row Desktop Form (12-col grid) */}
         <form
           onSubmit={(e) => void handleSubmit(e)}
-          className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12 lg:items-end lg:gap-2.5"
+          className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-12 lg:items-end"
         >
           {/* 1. Type Toggle */}
           <div className="min-w-0 lg:col-span-3">
-            <span className="block text-[11px] font-bold text-[#475569] dark:text-[#B3B4BD]">
+            <span className="block text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
               {t.ledger.typeLabel}
             </span>
             <div
               role="group"
               aria-label={t.ledger.typeLabel}
-              className="ns-well relative mt-1.5 grid h-11 grid-cols-2 items-center rounded-xl p-1 sm:h-10"
+              className="ns-well relative mt-1 grid h-10 grid-cols-2 items-center rounded-xl p-1"
             >
               <span
                 aria-hidden="true"
-                className="ns-spring-pill pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-white shadow-xs dark:bg-[#1D2028]"
+                className="ns-spring-pill pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg bg-white shadow-2xs dark:bg-[#173256]"
                 style={{
                   transform:
                     entryType === 'manual_out'
@@ -197,16 +230,16 @@ export function CashLedgerView({
                 type="button"
                 aria-pressed={entryType === 'manual_in'}
                 onClick={() => setEntryType('manual_in')}
-                className={`relative z-10 inline-flex h-full items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-bold transition-colors ${
+                className={`relative z-10 inline-flex h-full items-center justify-center gap-1.5 rounded-lg px-2 text-xs transition-colors ${
                   entryType === 'manual_in'
-                    ? 'text-[#047857] dark:text-[#34D399]'
-                    : 'text-[#475569] hover:text-[#141619] dark:text-[#B3B4BD] dark:hover:text-white'
+                    ? 'font-semibold text-[#059669] dark:text-[#10B981]'
+                    : 'font-normal text-[#475569] hover:text-[#07152A] dark:text-[#94A3B8] dark:hover:text-white'
                 }`}
               >
                 <span
                   aria-hidden="true"
                   className={`h-1.5 w-1.5 rounded-full ${
-                    entryType === 'manual_in' ? 'bg-[#10B981]' : 'bg-transparent'
+                    entryType === 'manual_in' ? 'bg-[#059669] dark:bg-[#10B981]' : 'bg-transparent'
                   }`}
                 />
                 <span>{t.ledger.manualIn}</span>
@@ -215,16 +248,16 @@ export function CashLedgerView({
                 type="button"
                 aria-pressed={entryType === 'manual_out'}
                 onClick={() => setEntryType('manual_out')}
-                className={`relative z-10 inline-flex h-full items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-bold transition-colors ${
+                className={`relative z-10 inline-flex h-full items-center justify-center gap-1.5 rounded-lg px-2 text-xs transition-colors ${
                   entryType === 'manual_out'
-                    ? 'text-[#9F2B42] dark:text-[#FDA4AF]'
-                    : 'text-[#475569] hover:text-[#141619] dark:text-[#B3B4BD] dark:hover:text-white'
+                    ? 'font-semibold text-[#D9267B] dark:text-[#FF5CAE]'
+                    : 'font-normal text-[#475569] hover:text-[#07152A] dark:text-[#94A3B8] dark:hover:text-white'
                 }`}
               >
                 <span
                   aria-hidden="true"
                   className={`h-1.5 w-1.5 rounded-full ${
-                    entryType === 'manual_out' ? 'bg-[#B23850]' : 'bg-transparent'
+                    entryType === 'manual_out' ? 'bg-[#D9267B] dark:bg-[#FF5CAE]' : 'bg-transparent'
                   }`}
                 />
                 <span>{t.ledger.manualOut}</span>
@@ -236,7 +269,7 @@ export function CashLedgerView({
           <div ref={periodMenuRef} className="relative min-w-0 lg:col-span-2">
             <span
               id="ledger-period-label"
-              className="block text-[11px] font-bold text-[#475569] dark:text-[#B3B4BD]"
+              className="block text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]"
             >
               {t.ledger.periodLabel}
             </span>
@@ -246,11 +279,12 @@ export function CashLedgerView({
               aria-haspopup="listbox"
               aria-expanded={periodDropdownOpen}
               onClick={() => setPeriodDropdownOpen((v) => !v)}
-              className="ns-well mt-1.5 flex h-11 w-full items-center justify-between gap-2 rounded-xl px-3 text-left text-xs font-semibold text-[#141619] transition-colors sm:h-10 dark:text-white"
+              className="ns-well mt-1 flex h-10 w-full items-center justify-between gap-2 rounded-xl px-3 text-left text-xs font-medium text-[#07152A] dark:text-white"
             >
               <span className="truncate">{selectedPeriodLabel}</span>
-              <ChevronDown
-                className={`h-3.5 w-3.5 shrink-0 text-[#475569] transition-transform duration-200 dark:text-[#B3B4BD] ${
+              <FontAwesomeIcon
+                icon={faChevronDown}
+                className={`h-3 w-3 shrink-0 text-[#475569] transition-transform duration-200 dark:text-[#94A3B8] ${
                   periodDropdownOpen ? 'rotate-180' : ''
                 }`}
                 aria-hidden="true"
@@ -273,14 +307,16 @@ export function CashLedgerView({
                           setPeriodId(p.id)
                           setPeriodDropdownOpen(false)
                         }}
-                        className={`flex min-h-10 w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-xs font-bold transition-colors ${
+                        className={`flex min-h-9 w-full items-center justify-between rounded-lg px-3 py-1.5 text-left text-xs transition-colors ${
                           isSelected
-                            ? 'bg-[#141619] text-white dark:bg-white dark:text-[#141619]'
-                            : 'text-[#141619] hover:bg-[#F4F5F7] dark:text-white dark:hover:bg-white/10'
+                            ? 'bg-[#07152A] font-semibold text-white dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A]'
+                            : 'font-normal text-[#07152A] hover:bg-[#EEF6FF] dark:text-white dark:hover:bg-[#122846]'
                         }`}
                       >
                         <span className="truncate">{formatPeriodLabel(p.id, language)}</span>
-                        {isSelected && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                        {isSelected && (
+                          <FontAwesomeIcon icon={faCheck} className="h-3 w-3 shrink-0" aria-hidden="true" />
+                        )}
                       </button>
                     </li>
                   )
@@ -293,7 +329,7 @@ export function CashLedgerView({
           <div className="min-w-0 lg:col-span-2">
             <label
               htmlFor="ledger-amount"
-              className="block text-[11px] font-bold text-[#475569] dark:text-[#B3B4BD]"
+              className="block text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]"
             >
               {t.ledger.amountLabel}
             </label>
@@ -304,7 +340,7 @@ export function CashLedgerView({
               placeholder="25000"
               value={amountInput}
               onChange={(e) => setAmountInput(e.target.value.replace(/[^\d]/g, ''))}
-              className="ns-well mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm font-bold tabular-nums text-[#141619] sm:h-10 dark:text-white"
+              className="ns-well mt-1 h-10 w-full rounded-xl px-3 text-sm font-semibold tabular-nums text-[#07152A] dark:text-white"
             />
           </div>
 
@@ -312,109 +348,126 @@ export function CashLedgerView({
           <div className="min-w-0 lg:col-span-3">
             <label
               htmlFor="ledger-desc"
-              className="block text-[11px] font-bold text-[#475569] dark:text-[#B3B4BD]"
+              className="block text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]"
             >
               {t.ledger.descLabel}
             </label>
             <input
               id="ledger-desc"
               type="text"
-              placeholder={
-                language === 'en' ? 'e.g. Ethernet cable' : 'Misal: Beli kabel LAN / RJ45'
-              }
+              placeholder={language === 'en' ? 'e.g. Router adapter' : 'Misal: Kabel LAN baru'}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="ns-well mt-1.5 h-11 w-full rounded-xl px-3.5 text-sm font-medium text-[#141619] sm:h-10 dark:text-white"
+              className="ns-well mt-1 h-10 w-full rounded-xl px-3 text-sm font-normal text-[#07152A] dark:text-white"
             />
           </div>
 
-          {/* 5. Save Button */}
+          {/* 5. Submit */}
           <div className="sm:col-span-2 lg:col-span-2">
             <button
               type="submit"
               disabled={submitting}
-              className="ns-press ns-disabled-btn inline-flex h-11 w-full items-center justify-center gap-1.5 rounded-full bg-[#141619] px-4 text-xs font-bold text-white hover:bg-[#232730] sm:h-10 dark:bg-white dark:text-[#141619]"
+              className="ns-press ns-disabled-btn inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-full bg-[#07152A] px-4 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
             >
-              <Plus className="h-4 w-4" aria-hidden="true" />
+              <FontAwesomeIcon icon={faPlus} className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t.ledger.saveBtn}</span>
             </button>
           </div>
         </form>
       </section>
 
-      <section
-        aria-labelledby="ledger-history-heading"
-        className="ns-card overflow-hidden rounded-[24px]"
-      >
-        <div className="border-b border-[#141619]/[0.06] px-6 py-4 dark:border-white/[0.08]">
+      {/* Floating Transaction Timeline Rows */}
+      <section aria-labelledby="ledger-history-heading" className="space-y-2.5">
+        <div className="flex items-center justify-between px-1">
           <h2
             id="ledger-history-heading"
-            className="text-base font-extrabold text-[#141619] dark:text-white"
+            className="font-display text-2xl font-extrabold text-[#07152A] dark:text-white"
           >
             {t.ledger.historyTitle}
           </h2>
+          <span className="rounded-full bg-[#E6ECFB] px-2.5 py-0.5 text-xs font-semibold tabular-nums text-[#0B3D91] dark:bg-[#122846] dark:text-[#00A3D9]">
+            {sortedEntries.length}
+          </span>
         </div>
 
         {sortedEntries.length === 0 ? (
-          <div className="px-6 py-12 text-center text-sm font-medium text-[#475569] dark:text-[#B3B4BD]">
+          <div className="ns-card rounded-[20px] px-5 py-10 text-center text-sm font-normal text-[#475569] dark:text-[#94A3B8]">
             {t.ledger.emptyHistory}
           </div>
         ) : (
-          <ul className="divide-y divide-[#141619]/[0.06] dark:divide-white/[0.08]">
+          <ul className="space-y-2.5">
             {sortedEntries.map((entry) => {
               const isOut = entry.type === 'manual_out'
-              const label =
-                entry.type === 'rounding_surplus'
-                  ? t.ledger.fromRounding
-                  : entry.type === 'manual_in'
-                    ? t.ledger.manualIn
-                    : t.ledger.manualOut
-              const displayDescription =
-                entry.type === 'rounding_surplus'
-                  ? `${t.ledger.autoSurplusPrefix} ${formatPeriodLabel(entry.periodId, language)}`
-                  : entry.description
+              const isSurplus = entry.type === 'rounding_surplus'
+              const label = isSurplus
+                ? t.ledger.fromRounding
+                : entry.type === 'manual_in'
+                  ? t.ledger.manualIn
+                  : t.ledger.manualOut
+              const displayDescription = isSurplus
+                ? `${t.ledger.autoSurplusPrefix} ${formatPeriodLabel(entry.periodId, language)}`
+                : entry.description
+
               return (
                 <li
                   key={entry.id}
-                  className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 hover:bg-[#F8F9FB] dark:hover:bg-white/[0.02]"
+                  className="ns-card flex items-center justify-between gap-3 rounded-[18px] p-3.5"
                 >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span
-                        className={`inline-flex rounded-md px-2 py-0.5 text-[11px] font-bold ${
-                          entry.type === 'rounding_surplus'
-                            ? 'bg-[#EEF2FF] text-[#0A21C0] dark:bg-[#1E2952] dark:text-[#93C5FD]'
-                            : entry.type === 'manual_in'
-                              ? 'bg-[#ECFDF5] text-[#047857] dark:bg-[#132A22] dark:text-[#34D399]'
-                              : 'bg-[#FDF2F4] text-[#9F2B42] dark:bg-[#2B171D] dark:text-[#FDA4AF]'
-                        }`}
-                      >
-                        {label}
-                      </span>
-                      <span className="text-xs font-semibold text-[#475569] dark:text-[#B3B4BD]">
-                        {formatPeriodLabel(entry.periodId, language)} •{' '}
-                        {formatShortDate(new Date(entry.createdAt).toISOString(), language)}
-                      </span>
+                  <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <span
+                      aria-hidden="true"
+                      className={`inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${
+                        isSurplus
+                          ? 'bg-[#E6ECFB] text-[#0B3D91] dark:bg-[#122846] dark:text-[#00A3D9]'
+                          : isOut
+                            ? 'bg-[#FF5CAE]/12 text-[#D9267B] dark:bg-[#FF5CAE]/15 dark:text-[#FF5CAE]'
+                            : 'bg-[#059669]/10 text-[#059669] dark:bg-[#10B981]/15 dark:text-[#10B981]'
+                      }`}
+                    >
+                      <FontAwesomeIcon
+                        icon={isSurplus ? faCoins : isOut ? faArrowUp : faArrowDown}
+                        className="h-4 w-4"
+                      />
+                    </span>
+
+                    <div className="min-w-0 flex-1">
+                      <p className="font-display truncate text-[17px] leading-[1.08] font-extrabold text-[#07152A] dark:text-white">
+                        {displayDescription}
+                      </p>
+                      <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] font-normal text-[#475569] dark:text-[#94A3B8]">
+                        <span
+                          className={`inline-flex rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                            isSurplus
+                              ? 'bg-[#E6ECFB] text-[#0B3D91] dark:bg-[#122846] dark:text-[#00A3D9]'
+                              : isOut
+                                ? 'bg-[#FF5CAE]/12 text-[#D9267B] dark:bg-[#FF5CAE]/15 dark:text-[#FF5CAE]'
+                                : 'bg-[#059669]/10 text-[#059669] dark:bg-[#10B981]/15 dark:text-[#10B981]'
+                          }`}
+                        >
+                          {label}
+                        </span>
+                        <span className="tabular-nums">
+                          {formatPeriodLabel(entry.periodId, language)} •{' '}
+                          {formatShortDate(new Date(entry.createdAt).toISOString(), language)}
+                        </span>
+                      </div>
                     </div>
-                    <p className="mt-1 text-sm font-bold text-[#141619] dark:text-white">
-                      {displayDescription}
-                    </p>
                   </div>
 
-                  <div className="flex items-center gap-3">
+                  <div className="flex shrink-0 items-center gap-2">
                     <span
-                      className={`text-base font-extrabold tabular-nums ${
+                      className={`font-display text-lg font-extrabold tabular-nums sm:text-xl ${
                         isOut
-                          ? 'text-[#B23850] dark:text-[#FDA4AF]'
-                          : 'text-[#047857] dark:text-[#34D399]'
+                          ? 'text-[#D9267B] dark:text-[#FF5CAE]'
+                          : 'text-[#059669] dark:text-[#10B981]'
                       }`}
                     >
                       {isOut ? '-' : '+'}
                       {formatRupiah(entry.amount)}
                     </span>
 
-                    {entry.type === 'rounding_surplus' ? (
-                      <span className="rounded-md bg-[#EFF1F5] px-2 py-0.5 text-[11px] font-semibold text-[#475569] dark:bg-[#151821] dark:text-[#B3B4BD]">
+                    {isSurplus ? (
+                      <span className="rounded-md bg-[#EEF6FF] px-2 py-0.5 text-[10.5px] font-medium text-[#475569] dark:bg-[#0A1A30] dark:text-[#94A3B8]">
                         {t.ledger.automaticTag}
                       </span>
                     ) : (
@@ -422,9 +475,9 @@ export function CashLedgerView({
                         type="button"
                         onClick={() => void onDeleteEntry(entry.id)}
                         aria-label={`${language === 'en' ? 'Delete entry' : 'Hapus catatan'} ${entry.description}`}
-                        className="ns-press inline-flex h-11 w-11 items-center justify-center rounded-full text-[#475569] hover:bg-[#FDF2F4] hover:text-[#B23850] sm:h-10 sm:w-10 dark:text-[#B3B4BD] dark:hover:bg-[#2B171D] dark:hover:text-[#FDA4AF]"
+                        className="ns-press relative inline-flex h-9 w-9 items-center justify-center rounded-full text-[#475569] after:absolute after:-inset-1 hover:bg-[#DC2626]/10 hover:text-[#DC2626] dark:text-[#94A3B8] dark:hover:bg-[#F87171]/15 dark:hover:text-[#F87171]"
                       >
-                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                        <FontAwesomeIcon icon={faTrash} className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     )}
                   </div>

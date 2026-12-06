@@ -1,4 +1,5 @@
-import { ChevronsRight } from 'lucide-react'
+import { faAnglesRight } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useRef, useState } from 'react'
 
 interface SlideToResetPillProps {
@@ -169,12 +170,12 @@ export function SlideToResetPill({
           willChange: 'transform',
         }}
       >
-        <ChevronsRight className="h-4 w-4" strokeWidth={2.4} />
+        <FontAwesomeIcon icon={faAnglesRight} className="h-3.5 w-3.5" aria-hidden="true" />
       </div>
 
       {/* Centered Label */}
       <span
-        className="pointer-events-none absolute inset-0 flex items-center justify-center pl-10 pr-4 text-xs font-bold text-[#9F2B42] transition-opacity duration-150 dark:text-[#FDA4AF]"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center pl-10 pr-4 text-xs font-semibold text-[#9F2B42] transition-opacity duration-150 dark:text-[#FDA4AF]"
         style={{ opacity: Math.max(0.2, 1 - progress * 1.4) }}
       >
         {label}

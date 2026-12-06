@@ -1,16 +1,18 @@
 import {
-  AlertTriangle,
-  Camera,
-  Check,
-  FileUp,
-  Info,
-  Power,
-  RefreshCw,
-  Share2,
-  ShieldCheck,
-  Wifi,
-  X,
-} from 'lucide-react'
+  faArrowsRotate,
+  faCamera,
+  faCheck,
+  faCircleInfo,
+  faFileImport,
+  faPowerOff,
+  faQrcode,
+  faShareNodes,
+  faShieldHalved,
+  faTriangleExclamation,
+  faWifi,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { QRCodeSVG } from 'qrcode.react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Translations } from '../i18n/translations'
@@ -158,12 +160,12 @@ export function LanSyncView({
             await onDataSynced()
             appendHostLog(
               isEn
-                ? `${incoming.deviceName} connected (Merged Latest)`
-                : `${incoming.deviceName} terhubung (Gabungkan Data Terbaru)`,
+                ? `${incoming.deviceName} connected (Merged)`
+                : `${incoming.deviceName} terhubung (Digabung)`,
             )
             onNotify(
               isEn
-                ? 'Incoming LAN device changes merged successfully.'
+                ? 'Incoming LAN device changes merged.'
                 : 'Data baru dari perangkat LAN berhasil digabungkan.',
             )
           } catch {
@@ -230,7 +232,7 @@ export function LanSyncView({
       appendHostLog(`Host LAN ${status.ip}:${status.port}`)
       onNotify(
         isEn
-          ? `LAN Host server running at ${status.ip}:${status.port}.`
+          ? `LAN Host active at ${status.ip}:${status.port}.`
           : `Server Host LAN aktif di ${status.ip}:${status.port}.`,
       )
     } catch (err) {
@@ -248,8 +250,8 @@ export function LanSyncView({
       const { invoke } = await import('@tauri-apps/api/core')
       const status = await invoke<HostServerStatus>('stop_lan_sync_server')
       setHostStatus(status)
-      appendHostLog(isEn ? 'LAN Host server stopped' : 'Server Host LAN dimatikan')
-      onNotify(isEn ? 'LAN Host server stopped.' : 'Server Host LAN dimatikan.')
+      appendHostLog(isEn ? 'LAN Host stopped' : 'Server Host LAN dimatikan')
+      onNotify(isEn ? 'LAN Host stopped.' : 'Server Host LAN dimatikan.')
     } catch (err) {
       setHostError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -380,9 +382,7 @@ export function LanSyncView({
       await onDataSynced()
       setClientResult(summary)
       setClientPreview(null)
-      onNotify(
-        isEn ? 'WiFi LAN sync applied successfully.' : 'Sinkronisasi WiFi LAN selesai diterapkan.',
-      )
+      onNotify(isEn ? 'WiFi LAN sync applied.' : 'Sinkronisasi WiFi LAN selesai diterapkan.')
     } catch (err) {
       setClientError(
         err instanceof Error
@@ -489,90 +489,135 @@ export function LanSyncView({
       })
     : ''
 
-  const modeBCard = (
-    <section className="ns-card rounded-[24px] p-6">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="ns-well inline-flex rounded-md px-2.5 py-1 text-[11px] font-bold text-[#475569] dark:text-[#CBD5E1]">
-          {t.sync.modeBBadge}
-        </span>
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-bold ${
-            clientPreview
-              ? 'bg-[#ECFDF5] text-[#047857] dark:bg-[#132A22] dark:text-[#34D399]'
-              : 'ns-well text-[#475569] dark:text-[#B3B4BD]'
-          }`}
-        >
-          <span
-            aria-hidden="true"
-            className={`h-1.5 w-1.5 rounded-full ${
-              clientPreview ? 'bg-[#10B981]' : 'bg-[#64748B]'
-            }`}
-          />
-          {clientPreview
-            ? `${t.sync.connectedTo} ${clientPreview.ping.deviceName}`
-            : t.sync.readyToConnect}
-        </span>
+  /* Top 4 Riviera Local Data Summary Strip */
+  const summaryStrip = (
+    <section
+      aria-label={t.sync.localOverviewTitle}
+      className="grid grid-cols-4 gap-2 sm:gap-2.5"
+    >
+      <div className="ns-card-riviera rounded-[18px] p-3">
+        <p className="truncate text-[11px] font-medium text-[#0B3D91] dark:text-[#00A3D9]">
+          {t.settings.countMembers}
+        </p>
+        <p className="font-display mt-1.5 text-2xl leading-none font-black tabular-nums text-[#07152A] sm:text-3xl dark:text-white">
+          {counts.members}
+        </p>
       </div>
+      <div className="ns-card-riviera rounded-[18px] p-3">
+        <p className="truncate text-[11px] font-medium text-[#1F6AA6] dark:text-[#00A3D9]">
+          {t.settings.countPeriods}
+        </p>
+        <p className="font-display mt-1.5 text-2xl leading-none font-black tabular-nums text-[#07152A] sm:text-3xl dark:text-white">
+          {counts.periods}
+        </p>
+      </div>
+      <div className="ns-card-riviera rounded-[18px] p-3">
+        <p className="truncate text-[11px] font-medium text-[#059669] dark:text-[#10B981]">
+          {t.settings.countBills}
+        </p>
+        <p className="font-display mt-1.5 text-2xl leading-none font-black tabular-nums text-[#07152A] sm:text-3xl dark:text-white">
+          {counts.payments}
+        </p>
+      </div>
+      <div className="ns-card-riviera rounded-[18px] p-3">
+        <p className="truncate text-[11px] font-medium text-[#1F6AA6] dark:text-[#00A3D9]">
+          {t.settings.countCash}
+        </p>
+        <p className="font-display mt-1.5 text-2xl leading-none font-black tabular-nums text-[#07152A] sm:text-3xl dark:text-white">
+          {counts.cashLedger}
+        </p>
+      </div>
+    </section>
+  )
 
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-extrabold tracking-tight text-[#141619] dark:text-white">
-          {t.sync.modeBTitle}
-        </h2>
+  const modeBCard = (
+    <section className="ns-card rounded-[22px] p-4 sm:p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E6ECFB] text-[#0B3D91] dark:bg-[#122846] dark:text-[#00A3D9]">
+            <FontAwesomeIcon icon={faWifi} className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <div>
+            <h2 className="font-display text-xl font-extrabold text-[#07152A] dark:text-white">
+              {t.sync.modeBTitle}
+            </h2>
+            <p className="text-xs font-normal text-[#475569] dark:text-[#94A3B8]">
+              {clientPreview
+                ? `${t.sync.connectedTo} ${clientPreview.ping.deviceName}`
+                : t.sync.readyToConnect}
+            </p>
+          </div>
+        </div>
 
         {!scannerOpen ? (
           <button
             type="button"
             onClick={() => void handleOpenQrScanner()}
-            className="ns-press inline-flex min-h-11 items-center gap-1.5 rounded-full bg-[#EEF2FF] px-4 text-xs font-bold text-[#0A21C0] hover:bg-[#E0E7FF] sm:min-h-9 sm:px-3.5 dark:bg-[#1E2952] dark:text-[#93C5FD]"
+            className="ns-press inline-flex h-9 items-center gap-1.5 rounded-full bg-[#E6ECFB] px-3.5 text-xs font-semibold text-[#0B3D91] hover:bg-[#D5E1FA] dark:bg-[#122846] dark:text-[#00A3D9] dark:hover:bg-[#173256]"
           >
-            <Camera className="h-3.5 w-3.5" aria-hidden="true" />
+            <FontAwesomeIcon icon={faCamera} className="h-3.5 w-3.5" aria-hidden="true" />
             {t.sync.scanQr}
           </button>
         ) : (
           <button
             type="button"
             onClick={() => void stopQrScanner()}
-            className="ns-press inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#141619]/12 bg-white px-4 text-xs font-bold text-[#141619] sm:min-h-9 sm:px-3.5 dark:border-white/15 dark:bg-[#141619] dark:text-white"
+            className="ns-press inline-flex h-9 items-center gap-1.5 rounded-full border border-[#07152A]/12 bg-white px-3.5 text-xs font-medium text-[#07152A] dark:border-[#85CED1]/15 dark:bg-[#0A1A30] dark:text-white"
           >
-            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            <FontAwesomeIcon icon={faXmark} className="h-3.5 w-3.5" aria-hidden="true" />
             {t.sync.closeCam}
           </button>
         )}
       </div>
 
-      {/* Dark Camera Viewfinder */}
+      {/* Capture Viewfinder Frame */}
       {scannerOpen && (
-        <div className="ns-modal-panel mt-4 overflow-hidden rounded-[22px] bg-[#141619] p-4 text-center text-white">
+        <div className="ns-modal-panel relative mt-3.5 overflow-hidden rounded-[18px] bg-[#07152A] p-4 text-center text-white">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-3 left-3 h-4 w-4 rounded-tl-sm border-t-2 border-l-2 border-[#00A3D9]"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute top-3 right-3 h-4 w-4 rounded-tr-sm border-t-2 border-r-2 border-[#00A3D9]"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 rounded-bl-sm border-b-2 border-l-2 border-[#00A3D9]"
+          />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute right-3 bottom-3 h-4 w-4 rounded-br-sm border-r-2 border-b-2 border-[#00A3D9]"
+          />
           <div
             id="netsplit-qr-reader"
-            className="mx-auto max-w-xs overflow-hidden rounded-2xl border border-[#2563EB]/60"
+            className="mx-auto max-w-xs overflow-hidden rounded-xl border border-white/15"
           />
-          <p className="mt-3 text-xs font-bold text-white">{t.sync.scanGuideTitle}</p>
-          <p className="mt-0.5 text-[11px] text-[#B3B4BD]">{t.sync.scanGuideSub}</p>
+          <p className="mt-2.5 text-xs font-semibold text-white">{t.sync.scanGuideTitle}</p>
+          <p className="mt-0.5 text-[11px] font-normal text-[#94A3B8]">{t.sync.scanGuideSub}</p>
         </div>
       )}
 
       {scannerError && (
         <p
           role="alert"
-          className="mt-3 rounded-xl border border-[#F59E0B]/30 bg-[#FFFBEB] px-3.5 py-2.5 text-xs font-semibold text-[#92400E] dark:border-[#FBBF24]/30 dark:bg-[#262013] dark:text-[#FCD34D]"
+          className="ns-alert-amber mt-3 rounded-xl px-3.5 py-2.5 text-xs font-medium text-[#B45309] dark:text-[#FBBF24]"
         >
           {scannerError}
         </p>
       )}
 
-      {/* IP:Port & PIN Form */}
       <form
         onSubmit={(e) => {
           e.preventDefault()
           void handleCheckConnection()
         }}
-        className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-12"
+        className="mt-3.5 grid grid-cols-1 gap-2.5 sm:grid-cols-12 sm:items-end"
       >
         <div className="sm:col-span-6">
           <label
             htmlFor="sync-host-ip"
-            className="block text-[10px] font-bold tracking-[0.06em] text-[#475569] uppercase dark:text-[#B3B4BD]"
+            className="block text-[10.5px] font-medium tracking-[0.05em] text-[#475569] uppercase dark:text-[#94A3B8]"
           >
             {t.sync.hostIpLabel}
           </label>
@@ -582,14 +627,14 @@ export function LanSyncView({
             value={clientHostInput}
             placeholder="192.168.1.14:8765"
             onChange={(e) => setClientHostInput(e.target.value)}
-            className="ns-well mt-1.5 min-h-11 w-full rounded-xl px-3.5 font-mono-tech text-sm text-[#141619] dark:text-white"
+            className="ns-well mt-1 h-10 w-full rounded-xl px-3 font-mono-tech text-xs text-[#07152A] sm:text-sm dark:text-white"
           />
         </div>
 
         <div className="sm:col-span-3">
           <label
             htmlFor="sync-host-pin"
-            className="block text-[10px] font-bold tracking-[0.06em] text-[#475569] uppercase dark:text-[#B3B4BD]"
+            className="block text-[10.5px] font-medium tracking-[0.05em] text-[#475569] uppercase dark:text-[#94A3B8]"
           >
             {t.sync.sessionPinLabel}
           </label>
@@ -601,15 +646,15 @@ export function LanSyncView({
             value={clientPin}
             placeholder="4829"
             onChange={(e) => setClientPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-            className="ns-well mt-1.5 min-h-11 w-full rounded-xl px-3.5 font-mono-tech text-sm tracking-[0.2em] text-[#141619] dark:text-white"
+            className="ns-well mt-1 h-10 w-full rounded-xl px-3 font-mono-tech text-sm tracking-[0.2em] text-[#07152A] dark:text-white"
           />
         </div>
 
-        <div className="flex items-end sm:col-span-3">
+        <div className="sm:col-span-3">
           <button
             type="submit"
             disabled={clientChecking}
-            className="ns-press ns-disabled-btn inline-flex min-h-11 w-full items-center justify-center rounded-full bg-[#141619] px-4 text-xs font-bold text-white hover:bg-[#232730] dark:bg-white dark:text-[#141619]"
+            className="ns-press ns-disabled-btn inline-flex h-10 w-full items-center justify-center rounded-full bg-[#07152A] px-4 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
           >
             {clientChecking ? t.sync.checking : t.sync.checkConn}
           </button>
@@ -619,66 +664,69 @@ export function LanSyncView({
       {clientError && (
         <div
           role="alert"
-          className="mt-3 flex items-start gap-2 rounded-xl border border-[#B23850]/30 bg-[#FDF2F4] p-3 text-xs font-bold text-[#9F2B42] dark:border-[#F4728A]/30 dark:bg-[#2B171D] dark:text-[#FDA4AF]"
+          className="ns-alert-danger mt-3 flex items-start gap-2 rounded-xl p-3 text-xs font-medium text-[#B91C1C] dark:text-[#FCA5A5]"
         >
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <FontAwesomeIcon
+            icon={faTriangleExclamation}
+            className="mt-0.5 h-3.5 w-3.5 shrink-0"
+            aria-hidden="true"
+          />
           <span>{clientError}</span>
         </div>
       )}
 
-      {/* Diff Summary & Merge Strategy */}
       {clientPreview && (
-        <div className="ns-modal-panel mt-5 space-y-4 border-t border-[#141619]/[0.07] pt-4 dark:border-white/[0.08]">
-          <div>
-            <p className="text-[10px] font-bold tracking-[0.06em] text-[#475569] uppercase dark:text-[#B3B4BD]">
-              {t.sync.diffHeader}
-            </p>
-            <div className="mt-2 divide-y divide-[#141619]/[0.06] overflow-hidden rounded-xl border border-[#141619]/8 dark:divide-white/[0.07] dark:border-white/10">
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
-                <span className="font-bold text-[#141619] dark:text-white">
-                  {t.sync.diffMembers}
-                </span>
-                <span className="tabular-nums text-[#475569] dark:text-[#B3B4BD]">
-                  {t.sync.diffLocal}: {counts.members} → {t.sync.diffHost}:{' '}
-                  {clientPreview.ping.counts.members}
-                </span>
-                <span className="font-bold tabular-nums text-[#0A21C0] dark:text-[#60A5FA]">
-                  +{clientPreview.mergeSummary.members.addedCount} {t.sync.diffNew} •{' '}
-                  {clientPreview.mergeSummary.members.updatedCount} {t.sync.diffUpdated}
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
-                <span className="font-bold text-[#141619] dark:text-white">
-                  {t.sync.diffPayments}
-                </span>
-                <span className="tabular-nums text-[#475569] dark:text-[#B3B4BD]">
-                  {t.sync.diffLocal}: {counts.payments} → {t.sync.diffHost}:{' '}
-                  {clientPreview.ping.counts.payments}
-                </span>
-                <span className="font-bold tabular-nums text-[#047857] dark:text-[#34D399]">
-                  +{clientPreview.mergeSummary.payments.addedCount} {t.sync.diffNew} •{' '}
-                  {clientPreview.mergeSummary.payments.updatedCount} {t.sync.diffUpdated}
-                </span>
-              </div>
-              <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 text-xs">
-                <span className="font-bold text-[#141619] dark:text-white">{t.sync.diffCash}</span>
-                <span className="tabular-nums text-[#475569] dark:text-[#B3B4BD]">
-                  {t.sync.diffLocal}: {counts.cashLedger} → {t.sync.diffHost}:{' '}
-                  {clientPreview.ping.counts.cashLedger}
-                </span>
-                <span className="font-semibold text-[#475569] dark:text-[#B3B4BD]">
-                  +{clientPreview.mergeSummary.cashLedger.addedCount} {t.sync.diffNew}
-                </span>
-              </div>
+        <div className="ns-modal-panel mt-4 space-y-3 border-t border-[#07152A]/[0.07] pt-3.5 dark:border-[#85CED1]/[0.10]">
+          <p className="text-[10.5px] font-medium tracking-[0.05em] text-[#475569] uppercase dark:text-[#94A3B8]">
+            {t.sync.diffHeader}
+          </p>
+          <div className="ns-well divide-y divide-[#07152A]/[0.06] rounded-xl px-3 dark:divide-[#85CED1]/[0.08]">
+            <div className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
+              <span className="font-semibold text-[#07152A] dark:text-white">
+                {t.sync.diffMembers}
+              </span>
+              <span className="font-normal tabular-nums text-[#475569] dark:text-[#94A3B8]">
+                {t.sync.diffLocal}: {counts.members} / {t.sync.diffHost}:{' '}
+                {clientPreview.ping.counts.members}
+              </span>
+              <span className="font-semibold tabular-nums text-[#0B3D91] dark:text-[#00A3D9]">
+                +{clientPreview.mergeSummary.members.addedCount} {t.sync.diffNew} •{' '}
+                {clientPreview.mergeSummary.members.updatedCount} {t.sync.diffUpdated}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
+              <span className="font-semibold text-[#07152A] dark:text-white">
+                {t.sync.diffPayments}
+              </span>
+              <span className="font-normal tabular-nums text-[#475569] dark:text-[#94A3B8]">
+                {t.sync.diffLocal}: {counts.payments} / {t.sync.diffHost}:{' '}
+                {clientPreview.ping.counts.payments}
+              </span>
+              <span className="font-semibold tabular-nums text-[#059669] dark:text-[#10B981]">
+                +{clientPreview.mergeSummary.payments.addedCount} {t.sync.diffNew} •{' '}
+                {clientPreview.mergeSummary.payments.updatedCount} {t.sync.diffUpdated}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 py-2 text-xs">
+              <span className="font-semibold text-[#07152A] dark:text-white">
+                {t.sync.diffCash}
+              </span>
+              <span className="font-normal tabular-nums text-[#475569] dark:text-[#94A3B8]">
+                {t.sync.diffLocal}: {counts.cashLedger} / {t.sync.diffHost}:{' '}
+                {clientPreview.ping.counts.cashLedger}
+              </span>
+              <span className="font-medium text-[#475569] dark:text-[#94A3B8]">
+                +{clientPreview.mergeSummary.cashLedger.addedCount} {t.sync.diffNew}
+              </span>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <label
-              className={`flex items-start gap-2.5 rounded-xl border p-3.5 transition-colors ${
+              className={`flex items-start gap-2.5 rounded-xl border p-3 transition-colors ${
                 clientSyncMode === 'smart_merge'
-                  ? 'border-[#0A21C0] bg-[#EEF2FF]/60 dark:border-[#3B82F6] dark:bg-[#1E2952]/50'
-                  : 'border-[#141619]/10 bg-[#EFF1F5] dark:border-white/10 dark:bg-[#151821]'
+                  ? 'border-[#0B3D91] bg-[#ECF5F7] dark:border-[#00A3D9] dark:bg-[#122846]'
+                  : 'border-[#07152A]/10 bg-[#EEF6FF] dark:border-[#85CED1]/12 dark:bg-[#0A1A30]'
               }`}
             >
               <input
@@ -686,23 +734,23 @@ export function LanSyncView({
                 name="lan-sync-mode"
                 checked={clientSyncMode === 'smart_merge'}
                 onChange={() => setClientSyncMode('smart_merge')}
-                className="mt-0.5 h-4 w-4 accent-[#0A21C0] dark:accent-[#2563EB]"
+                className="mt-0.5 h-4 w-4 accent-[#0B3D91] dark:accent-[#00A3D9]"
               />
               <span>
-                <span className="block text-xs font-extrabold text-[#0A21C0] dark:text-[#93C5FD]">
+                <span className="block text-xs font-semibold text-[#0B3D91] dark:text-[#00A3D9]">
                   {t.sync.mergeRecommended}
                 </span>
-                <span className="mt-0.5 block text-[11px] font-medium text-[#475569] dark:text-[#B3B4BD]">
+                <span className="mt-0.5 block text-[11px] font-normal text-[#475569] dark:text-[#94A3B8]">
                   {t.sync.mergeRecommendedSub}
                 </span>
               </span>
             </label>
 
             <label
-              className={`flex items-start gap-2.5 rounded-xl border p-3.5 transition-colors ${
+              className={`flex items-start gap-2.5 rounded-xl border p-3 transition-colors ${
                 clientSyncMode === 'pull_overwrite'
-                  ? 'border-[#0A21C0] bg-[#EEF2FF]/60 dark:border-[#3B82F6] dark:bg-[#1E2952]/50'
-                  : 'border-[#141619]/10 bg-[#EFF1F5] dark:border-white/10 dark:bg-[#151821]'
+                  ? 'border-[#0B3D91] bg-[#ECF5F7] dark:border-[#00A3D9] dark:bg-[#122846]'
+                  : 'border-[#07152A]/10 bg-[#EEF6FF] dark:border-[#85CED1]/12 dark:bg-[#0A1A30]'
               }`}
             >
               <input
@@ -710,13 +758,13 @@ export function LanSyncView({
                 name="lan-sync-mode"
                 checked={clientSyncMode === 'pull_overwrite'}
                 onChange={() => setClientSyncMode('pull_overwrite')}
-                className="mt-0.5 h-4 w-4 accent-[#0A21C0] dark:accent-[#2563EB]"
+                className="mt-0.5 h-4 w-4 accent-[#0B3D91] dark:accent-[#00A3D9]"
               />
               <span>
-                <span className="block text-xs font-extrabold text-[#141619] dark:text-white">
+                <span className="block text-xs font-semibold text-[#07152A] dark:text-white">
                   {t.sync.overwriteLocal}
                 </span>
-                <span className="mt-0.5 block text-[11px] font-medium text-[#475569] dark:text-[#B3B4BD]">
+                <span className="mt-0.5 block text-[11px] font-normal text-[#475569] dark:text-[#94A3B8]">
                   {t.sync.overwriteLocalSub}
                 </span>
               </span>
@@ -727,9 +775,9 @@ export function LanSyncView({
             type="button"
             disabled={clientSyncing}
             onClick={() => void handleExecuteClientSync()}
-            className="ns-press ns-disabled-btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#0A21C0] px-6 text-xs font-bold text-white shadow-sm hover:bg-[#081A99] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8]"
+            className="ns-press ns-disabled-btn inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-full bg-[#07152A] px-6 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
           >
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            <FontAwesomeIcon icon={faArrowsRotate} className="h-3.5 w-3.5" aria-hidden="true" />
             {clientSyncing ? t.sync.syncing : t.sync.syncNow}
           </button>
         </div>
@@ -738,9 +786,9 @@ export function LanSyncView({
       {clientResult && (
         <div
           role="status"
-          className="mt-4 flex items-center gap-2 rounded-xl border border-[#10B981]/30 bg-[#ECFDF5] px-4 py-3 text-xs font-bold text-[#047857] dark:border-[#34D399]/30 dark:bg-[#132A22] dark:text-[#34D399]"
+          className="ns-alert-emerald mt-3.5 flex items-center gap-2 rounded-xl px-3.5 py-2.5 text-xs font-medium text-[#059669] dark:text-[#10B981]"
         >
-          <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <FontAwesomeIcon icon={faCheck} className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>
             {t.sync.syncDonePrefix}: +{clientResult.totalAdded} {t.sync.diffNew},{' '}
             {clientResult.totalUpdated} {t.sync.diffUpdated}.
@@ -751,28 +799,30 @@ export function LanSyncView({
   )
 
   const modeCCard = (
-    <section className="ns-card rounded-[24px] p-6">
-      <div className="flex items-center justify-between gap-2">
-        <span className="ns-well inline-flex rounded-md px-2.5 py-1 text-[11px] font-bold text-[#475569] dark:text-[#CBD5E1]">
-          {t.sync.modeCBadge}
+    <section className="ns-card-riviera rounded-[22px] p-4 sm:p-5">
+      <div className="flex items-start gap-3">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/85 text-[#0B3D91] dark:bg-[#0E2038] dark:text-[#00A3D9]">
+          <FontAwesomeIcon icon={faShareNodes} className="h-4 w-4" aria-hidden="true" />
         </span>
+        <div className="min-w-0">
+          <h2 className="font-display text-xl font-extrabold text-[#07152A] dark:text-white">
+            {t.sync.modeCTitle}
+          </h2>
+          <p className="mt-0.5 text-xs font-normal text-[#475569] dark:text-[#94A3B8]">
+            {t.sync.modeCSub}
+          </p>
+        </div>
       </div>
-      <h2 className="mt-3 text-base font-extrabold tracking-tight text-[#141619] dark:text-white">
-        {t.sync.modeCTitle}
-      </h2>
-      <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#B3B4BD]">
-        {t.sync.modeCSub}
-      </p>
 
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="mt-3.5 grid grid-cols-2 gap-2.5">
         <button
           type="button"
           disabled={fileExporting}
           onClick={() => void handleExportNetsplit()}
-          className="ns-press ns-disabled-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#141619] px-5 text-xs font-bold text-white hover:bg-[#232730] dark:bg-white dark:text-[#141619]"
+          className="ns-press ns-disabled-btn inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-[#07152A] px-4 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
         >
-          <Share2 className="h-4 w-4" aria-hidden="true" />
-          {fileExporting ? '...' : t.sync.exportSyncFile}
+          <FontAwesomeIcon icon={faShareNodes} className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="truncate">{fileExporting ? '...' : t.sync.exportSyncFile}</span>
         </button>
 
         <input
@@ -788,17 +838,17 @@ export function LanSyncView({
         />
         <label
           htmlFor="netsplit-sync-file-input"
-          className="ns-press ns-well inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-xs font-bold text-[#141619] hover:bg-[#E2E5EC] dark:text-white dark:hover:bg-[#272B36]"
+          className="ns-press inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-[#07152A]/10 bg-white px-4 text-xs font-medium text-[#07152A] hover:bg-[#EEF6FF] dark:border-[#85CED1]/15 dark:bg-[#0E2038] dark:text-white dark:hover:bg-[#173256]"
         >
-          <FileUp className="h-4 w-4" aria-hidden="true" />
-          {t.sync.importSyncFile}
+          <FontAwesomeIcon icon={faFileImport} className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="truncate">{t.sync.importSyncFile}</span>
         </label>
       </div>
 
       {fileError && (
         <p
           role="alert"
-          className="mt-3 rounded-xl border border-[#B23850]/30 bg-[#FDF2F4] px-3.5 py-2.5 text-xs font-bold text-[#9F2B42] dark:border-[#F4728A]/30 dark:bg-[#2B171D] dark:text-[#FDA4AF]"
+          className="ns-alert-danger mt-3 rounded-xl px-3.5 py-2.5 text-xs font-medium text-[#B91C1C] dark:text-[#FCA5A5]"
         >
           {fileError}
         </p>
@@ -807,42 +857,42 @@ export function LanSyncView({
       {fileMessage && (
         <p
           role="status"
-          className="mt-3 rounded-xl border border-[#10B981]/30 bg-[#ECFDF5] px-3.5 py-2.5 text-xs font-bold text-[#047857] dark:border-[#34D399]/30 dark:bg-[#132A22] dark:text-[#34D399]"
+          className="ns-alert-emerald mt-3 rounded-xl px-3.5 py-2.5 text-xs font-medium text-[#059669] dark:text-[#10B981]"
         >
           {fileMessage}
         </p>
       )}
 
       {importedFileState && (
-        <div className="ns-modal-panel ns-well mt-4 space-y-3 rounded-2xl border border-[#0A21C0]/25 p-4 dark:border-[#60A5FA]/25">
+        <div className="ns-modal-panel mt-3.5 space-y-2.5 rounded-2xl bg-white/90 p-3.5 dark:bg-[#0E2038]/85">
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span className="font-extrabold text-[#141619] dark:text-white">
+            <span className="truncate font-semibold text-[#07152A] dark:text-white">
               {importedFileState.fileName}
             </span>
-            <span className="font-bold tabular-nums text-[#0A21C0] dark:text-[#60A5FA]">
+            <span className="font-semibold tabular-nums text-[#0B3D91] dark:text-[#00A3D9]">
               +{importedFileState.mergeSummary.totalAdded} {t.sync.diffNew} •{' '}
               {importedFileState.mergeSummary.totalUpdated} {t.sync.diffUpdated}
             </span>
           </div>
 
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            <label className="flex items-center gap-2 rounded-xl bg-white p-2.5 text-xs font-bold text-[#141619] dark:bg-[#1D2028] dark:text-white">
+            <label className="flex items-center gap-2 rounded-xl bg-[#EEF6FF] p-2.5 text-xs font-medium text-[#07152A] dark:bg-[#0A1A30] dark:text-white">
               <input
                 type="radio"
                 name="file-sync-mode"
                 checked={fileImportMode === 'smart_merge'}
                 onChange={() => setFileImportMode('smart_merge')}
-                className="h-4 w-4 accent-[#0A21C0] dark:accent-[#2563EB]"
+                className="h-4 w-4 accent-[#0B3D91] dark:accent-[#00A3D9]"
               />
               <span>{t.sync.mergeRecommended}</span>
             </label>
-            <label className="flex items-center gap-2 rounded-xl bg-white p-2.5 text-xs font-bold text-[#141619] dark:bg-[#1D2028] dark:text-white">
+            <label className="flex items-center gap-2 rounded-xl bg-[#EEF6FF] p-2.5 text-xs font-medium text-[#07152A] dark:bg-[#0A1A30] dark:text-white">
               <input
                 type="radio"
                 name="file-sync-mode"
                 checked={fileImportMode === 'pull_overwrite'}
                 onChange={() => setFileImportMode('pull_overwrite')}
-                className="h-4 w-4 accent-[#0A21C0] dark:accent-[#2563EB]"
+                className="h-4 w-4 accent-[#0B3D91] dark:accent-[#00A3D9]"
               />
               <span>{t.sync.overwriteLocal}</span>
             </label>
@@ -853,7 +903,7 @@ export function LanSyncView({
               type="button"
               disabled={fileApplying}
               onClick={() => setImportedFileState(null)}
-              className="ns-press inline-flex min-h-10 items-center rounded-full border border-[#141619]/12 bg-white px-4 text-xs font-bold text-[#141619] dark:border-white/15 dark:bg-[#1D2028] dark:text-white"
+              className="ns-press inline-flex h-9 items-center rounded-full border border-[#07152A]/12 bg-white px-3.5 text-xs font-medium text-[#07152A] dark:border-[#85CED1]/15 dark:bg-[#0E2038] dark:text-white"
             >
               {t.header.cancel}
             </button>
@@ -861,9 +911,9 @@ export function LanSyncView({
               type="button"
               disabled={fileApplying}
               onClick={() => void handleApplyNetsplitFile()}
-              className="ns-press ns-disabled-btn inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#0A21C0] px-5 text-xs font-bold text-white hover:bg-[#081A99] dark:bg-[#2563EB] dark:hover:bg-[#1D4ED8]"
+              className="ns-press ns-disabled-btn inline-flex h-9 items-center gap-1.5 rounded-full bg-[#07152A] px-4 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
             >
-              <Check className="h-4 w-4" aria-hidden="true" />
+              <FontAwesomeIcon icon={faCheck} className="h-3.5 w-3.5" aria-hidden="true" />
               {fileApplying ? '...' : t.sync.applySyncFile}
             </button>
           </div>
@@ -872,122 +922,95 @@ export function LanSyncView({
     </section>
   )
 
-  const localOverviewCard = (
-    <section className="ns-card flex-1 rounded-[24px] p-6">
-      <div className="flex items-start justify-between gap-3">
+  const tipsCard = (
+    <section className="ns-card rounded-[22px] p-4 sm:p-5">
+      <div className="flex items-center gap-2.5">
+        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#ECF5F7] text-[#1F6AA6] dark:bg-[#122846] dark:text-[#00A3D9]">
+          <FontAwesomeIcon icon={faShieldHalved} className="h-4 w-4" aria-hidden="true" />
+        </span>
         <div>
-          <h2 className="text-base font-extrabold tracking-tight text-[#141619] dark:text-white">
+          <h2 className="font-display text-lg font-extrabold text-[#07152A] dark:text-white">
             {t.sync.localOverviewTitle}
           </h2>
-          <p className="mt-0.5 text-xs font-medium text-[#475569] dark:text-[#B3B4BD]">
+          <p className="text-[11px] font-normal text-[#475569] dark:text-[#94A3B8]">
             {t.sync.localOverviewSub}
           </p>
         </div>
-        <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#0A21C0] dark:bg-[#1E2952] dark:text-[#93C5FD]">
-          <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-        </span>
       </div>
 
-      {/* Hairline 4-Column Stat Strip */}
-      <div className="mt-4 grid grid-cols-4 divide-x divide-[#141619]/[0.08] border-y border-[#141619]/[0.07] py-3 text-center dark:divide-white/[0.08] dark:border-white/[0.08]">
-        <div>
-          <p className="text-lg font-extrabold tabular-nums text-[#141619] dark:text-white">
-            {counts.members}
-          </p>
-          <p className="text-[11px] font-semibold text-[#475569] dark:text-[#B3B4BD]">
-            {t.settings.countMembers}
-          </p>
-        </div>
-        <div>
-          <p className="text-lg font-extrabold tabular-nums text-[#141619] dark:text-white">
-            {counts.periods}
-          </p>
-          <p className="text-[11px] font-semibold text-[#475569] dark:text-[#B3B4BD]">
-            {t.settings.countPeriods}
-          </p>
-        </div>
-        <div>
-          <p className="text-lg font-extrabold tabular-nums text-[#141619] dark:text-white">
-            {counts.payments}
-          </p>
-          <p className="text-[11px] font-semibold text-[#475569] dark:text-[#B3B4BD]">
-            {t.settings.countBills}
-          </p>
-        </div>
-        <div>
-          <p className="text-lg font-extrabold tabular-nums text-[#141619] dark:text-white">
-            {counts.cashLedger}
-          </p>
-          <p className="text-[11px] font-semibold text-[#475569] dark:text-[#B3B4BD]">
-            {t.settings.countCash}
-          </p>
-        </div>
-      </div>
-
-      <ul className="mt-4 space-y-2 text-xs font-medium text-[#475569] dark:text-[#B3B4BD]">
-        <li className="flex items-start gap-2">
-          <Wifi className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0A21C0] dark:text-[#60A5FA]" aria-hidden="true" />
+      <ul className="mt-3 space-y-2 text-xs font-normal text-[#475569] dark:text-[#94A3B8]">
+        <li className="flex items-start gap-2.5">
+          <FontAwesomeIcon
+            icon={faWifi}
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0B3D91] dark:text-[#00A3D9]"
+            aria-hidden="true"
+          />
           <span>{t.sync.tipSameWifi}</span>
         </li>
-        <li className="flex items-start gap-2">
-          <ShieldCheck
-            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0A21C0] dark:text-[#60A5FA]"
+        <li className="flex items-start gap-2.5">
+          <FontAwesomeIcon
+            icon={faShieldHalved}
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0B3D91] dark:text-[#00A3D9]"
             aria-hidden="true"
           />
           <span>{t.sync.tipFirewall}</span>
         </li>
-        <li className="flex items-start gap-2">
-          <Share2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0A21C0] dark:text-[#60A5FA]" aria-hidden="true" />
+        <li className="flex items-start gap-2.5">
+          <FontAwesomeIcon
+            icon={faShareNodes}
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0B3D91] dark:text-[#00A3D9]"
+            aria-hidden="true"
+          />
           <span>{t.sync.tipOfflineFile}</span>
         </li>
       </ul>
     </section>
   )
 
-  // BROWSER RUNTIME: Compact Host Info Banner + Balanced Mode B & Mode C Grid (zero tall dead card)
   if (!isTauri) {
     return (
-      <div className="space-y-5">
-        <section className="ns-card flex flex-wrap items-center justify-between gap-3 rounded-[20px] px-5 py-3.5">
-          <div className="flex items-center gap-3">
-            <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#EEF2FF] text-[#0A21C0] dark:bg-[#1E2952] dark:text-[#93C5FD]">
-              <Info className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-xs font-extrabold text-[#141619] dark:text-white">
-                  {t.sync.browserFallbackTitle}
-                </h2>
-                <span className="rounded-md bg-[#EEF2FF] px-2 py-0.5 text-[10.5px] font-bold text-[#0A21C0] dark:bg-[#1E2952] dark:text-[#93C5FD]">
-                  {t.sync.modeABadge}
-                </span>
-              </div>
-              <p className="mt-0.5 text-xs font-medium text-[#475569] dark:text-[#B3B4BD]">
-                {t.sync.browserFallbackMsg}
-              </p>
+      <div className="space-y-3.5 pb-28 lg:space-y-4 lg:pb-10">
+        {summaryStrip}
+
+        <section className="ns-card flex items-center gap-3 rounded-[18px] px-4 py-3">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E6ECFB] text-[#0B3D91] dark:bg-[#122846] dark:text-[#00A3D9]">
+            <FontAwesomeIcon icon={faCircleInfo} className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-display text-base font-extrabold text-[#07152A] dark:text-white">
+                {t.sync.browserFallbackTitle}
+              </h2>
+              <span className="rounded-full bg-[#E6ECFB] px-2 py-0.5 text-[10px] font-semibold text-[#0B3D91] dark:bg-[#122846] dark:text-[#00A3D9]">
+                {t.sync.modeABadge}
+              </span>
             </div>
+            <p className="mt-0.5 text-xs font-normal text-[#475569] dark:text-[#94A3B8]">
+              {t.sync.browserFallbackMsg}
+            </p>
           </div>
         </section>
 
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="flex flex-col gap-5 lg:col-span-7">{modeBCard}</div>
-          <div className="flex flex-col gap-5 lg:col-span-5">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+          <div className="lg:col-span-7">{modeBCard}</div>
+          <div className="space-y-3 lg:col-span-5">
             {modeCCard}
-            {localOverviewCard}
+            {tipsCard}
           </div>
         </div>
       </div>
     )
   }
 
-  // TAURI DESKTOP RUNTIME: Full Host Mode A (Flattened Hairline Sections) + Mode B/C
   return (
-    <div className="space-y-5">
+    <div className="space-y-3.5 pb-28 lg:space-y-4 lg:pb-10">
+      {summaryStrip}
+
       {/* Mobile Segmented Switcher */}
-      <div className="relative grid grid-cols-2 rounded-full border border-[#141619]/8 bg-white p-1 lg:hidden dark:border-white/10 dark:bg-[#1D2028]">
+      <div className="ns-card relative grid grid-cols-2 rounded-full p-1 lg:hidden">
         <span
           aria-hidden="true"
-          className="ns-spring-pill pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-[#141619] dark:bg-white"
+          className="ns-spring-pill pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full bg-[#07152A] dark:bg-[#00A3D9]"
           style={{
             transform: mobileMode === 'host' ? 'translate3d(100%, 0, 0)' : 'translate3d(0, 0, 0)',
           }}
@@ -995,10 +1018,10 @@ export function LanSyncView({
         <button
           type="button"
           onClick={() => setMobileMode('scan')}
-          className={`relative z-10 min-h-11 rounded-full text-xs font-bold transition-colors ${
+          className={`relative z-10 min-h-10 rounded-full text-xs transition-colors ${
             mobileMode === 'scan'
-              ? 'text-white dark:text-[#141619]'
-              : 'text-[#475569] dark:text-[#B3B4BD]'
+              ? 'font-semibold text-white dark:font-bold dark:text-[#07152A]'
+              : 'font-medium text-[#475569] dark:text-[#94A3B8]'
           }`}
         >
           {t.sync.mobileTabScan}
@@ -1009,42 +1032,46 @@ export function LanSyncView({
             void stopQrScanner()
             setMobileMode('host')
           }}
-          className={`relative z-10 min-h-11 rounded-full text-xs font-bold transition-colors ${
+          className={`relative z-10 min-h-10 rounded-full text-xs transition-colors ${
             mobileMode === 'host'
-              ? 'text-white dark:text-[#141619]'
-              : 'text-[#475569] dark:text-[#B3B4BD]'
+              ? 'font-semibold text-white dark:font-bold dark:text-[#07152A]'
+              : 'font-medium text-[#475569] dark:text-[#94A3B8]'
           }`}
         >
           {t.sync.mobileTabHost}
         </button>
       </div>
 
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* LEFT COLUMN: MODE A (Flattened Hairline Host Card — zero 3-layer card-ception) */}
+      <div className="grid grid-cols-1 gap-3 lg:grid-cols-12">
+        {/* Tauri Host Mode A */}
         <section
-          className={`ns-card flex flex-col justify-between rounded-[24px] p-6 lg:col-span-5 ${
+          className={`ns-card flex-col justify-between rounded-[22px] p-4 sm:p-5 lg:col-span-5 ${
             mobileMode === 'host' ? 'flex' : 'hidden lg:flex'
           }`}
         >
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex rounded-md bg-[#EEF2FF] px-2.5 py-1 text-[11px] font-bold text-[#0A21C0] dark:bg-[#1E2952] dark:text-[#93C5FD]">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6ECFB] px-2.5 py-0.5 text-[11px] font-semibold text-[#0B3D91] dark:bg-[#122846] dark:text-[#00A3D9]">
+                <FontAwesomeIcon icon={faQrcode} className="h-3 w-3" aria-hidden="true" />
                 {t.sync.modeABadge}
               </span>
               <span
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-[11px] font-bold ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
                   hostStatus.running
-                    ? 'bg-[#ECFDF5] text-[#047857] dark:bg-[#132A22] dark:text-[#34D399]'
-                    : 'ns-well text-[#475569] dark:text-[#B3B4BD]'
+                    ? 'bg-[#059669]/12 text-[#059669] dark:bg-[#10B981]/15 dark:text-[#10B981]'
+                    : 'ns-well text-[#475569] dark:text-[#94A3B8]'
                 }`}
               >
-                <span className="relative flex h-2 w-2 items-center justify-center" aria-hidden="true">
+                <span
+                  className="relative flex h-2 w-2 items-center justify-center"
+                  aria-hidden="true"
+                >
                   {hostStatus.running && (
                     <span className="ns-host-pulse absolute inline-flex h-full w-full rounded-full bg-[#10B981]/60" />
                   )}
                   <span
                     className={`relative inline-flex h-1.5 w-1.5 rounded-full ${
-                      hostStatus.running ? 'bg-[#10B981]' : 'bg-[#64748B]'
+                      hostStatus.running ? 'bg-[#059669] dark:bg-[#10B981]' : 'bg-[#64748B]'
                     }`}
                   />
                 </span>
@@ -1052,48 +1079,64 @@ export function LanSyncView({
               </span>
             </div>
 
-            <h2 className="mt-3 text-lg font-extrabold tracking-tight text-[#141619] dark:text-white">
+            <h2 className="font-display mt-2.5 text-xl font-extrabold text-[#07152A] dark:text-white">
               {t.sync.modeATitle}
             </h2>
-            <p className="mt-1 text-xs font-medium text-[#475569] dark:text-[#B3B4BD]">
+            <p className="mt-0.5 text-xs font-normal text-[#475569] dark:text-[#94A3B8]">
               {t.sync.modeASub}
             </p>
 
-            {/* Centered QR Stage (only recessed well in Mode A) */}
-            <div className="ns-well mt-5 flex flex-col items-center justify-center rounded-[20px] p-6">
+            {/* Dark Viewfinder QR Stage */}
+            <div className="relative mt-4 flex flex-col items-center justify-center rounded-[18px] bg-[#07152A] p-5 text-white">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-3 left-3 h-4 w-4 rounded-tl-sm border-t-2 border-l-2 border-[#00A3D9]"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute top-3 right-3 h-4 w-4 rounded-tr-sm border-t-2 border-r-2 border-[#00A3D9]"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 rounded-bl-sm border-b-2 border-l-2 border-[#00A3D9]"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-3 bottom-3 h-4 w-4 rounded-br-sm border-r-2 border-b-2 border-[#00A3D9]"
+              />
+
               {hostStatus.running && qrHostJson ? (
-                <div className="relative rounded-2xl bg-white p-4 shadow-md">
-                  <QRCodeSVG value={qrHostJson} size={184} level="M" />
+                <div className="relative rounded-2xl bg-white p-3.5 shadow-md">
+                  <QRCodeSVG value={qrHostJson} size={172} level="M" />
                   <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                    <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#0A21C0] text-white shadow-sm ring-4 ring-white">
-                      <NetSplitLogo className="h-5 w-5" strokeWidth={2.4} />
+                    <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#0B3D91] text-white ring-4 ring-white">
+                      <NetSplitLogo className="h-4 w-4" strokeWidth={2.4} />
                     </span>
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-col items-center py-6 text-center">
-                  <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEF2FF] text-[#0A21C0] dark:bg-[#1E2952] dark:text-[#93C5FD]">
-                    <NetSplitLogo className="h-8 w-8" strokeWidth={2.2} />
+                <div className="flex flex-col items-center py-5 text-center">
+                  <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-[#00A3D9]">
+                    <NetSplitLogo className="h-6 w-6" strokeWidth={2.2} />
                   </span>
-                  <p className="mt-3 max-w-xs text-xs font-semibold text-[#475569] dark:text-[#CBD5E1]">
+                  <p className="mt-2.5 max-w-xs text-xs font-normal text-[#CBD5E1]">
                     {t.sync.tauriHostGuide}
                   </p>
                 </div>
               )}
             </div>
 
-            {/* Flat Hairline IP:Port & 4-Digit PIN Row */}
-            <div className="mt-5 grid grid-cols-1 gap-4 border-t border-[#141619]/[0.07] pt-4 sm:grid-cols-12 sm:divide-x sm:divide-[#141619]/[0.07] dark:border-white/[0.08] dark:sm:divide-white/[0.08]">
-              <div className="sm:col-span-7 sm:pr-4">
-                <p className="text-[10px] font-bold tracking-[0.06em] text-[#475569] uppercase dark:text-[#B3B4BD]">
+            <div className="mt-4 grid grid-cols-1 gap-3 border-t border-[#07152A]/[0.07] pt-3.5 sm:grid-cols-12 sm:divide-x sm:divide-[#07152A]/[0.07] dark:border-[#85CED1]/[0.10] dark:sm:divide-[#85CED1]/[0.10]">
+              <div className="sm:col-span-7 sm:pr-3">
+                <p className="text-[10px] font-medium tracking-[0.06em] text-[#475569] uppercase dark:text-[#94A3B8]">
                   {t.sync.ipPortLabel}
                 </p>
                 {hostStatus.running ? (
-                  <p className="font-mono-tech mt-1.5 text-base text-[#0A21C0] dark:text-[#60A5FA]">
+                  <p className="font-mono-tech mt-1 text-sm text-[#0B3D91] dark:text-[#00A3D9]">
                     {hostStatus.ip}:{hostStatus.port}
                   </p>
                 ) : (
-                  <div className="mt-1.5 flex items-center gap-2">
+                  <div className="mt-1 flex items-center gap-2">
                     <span className="font-mono-tech text-xs text-[#475569] dark:text-[#94A3B8]">
                       Port:
                     </span>
@@ -1104,15 +1147,15 @@ export function LanSyncView({
                       aria-label={t.sync.portAria}
                       value={hostPort}
                       onChange={(e) => setHostPort(e.target.value)}
-                      className="ns-well h-9 w-24 rounded-lg px-2.5 font-mono-tech text-xs text-[#0A21C0] dark:text-[#93C5FD]"
+                      className="ns-well h-8 w-24 rounded-lg px-2.5 font-mono-tech text-xs text-[#0B3D91] dark:text-[#00A3D9]"
                     />
                   </div>
                 )}
               </div>
 
-              <div className="sm:col-span-5 sm:pl-4">
+              <div className="sm:col-span-5 sm:pl-3">
                 <div className="flex items-center justify-between">
-                  <p className="text-[10px] font-bold tracking-[0.06em] text-[#475569] uppercase dark:text-[#B3B4BD]">
+                  <p className="text-[10px] font-medium tracking-[0.06em] text-[#475569] uppercase dark:text-[#94A3B8]">
                     {t.sync.pinLabel}
                   </p>
                   {!hostStatus.running && (
@@ -1120,14 +1163,14 @@ export function LanSyncView({
                       type="button"
                       onClick={() => setHostPin(generatePin4())}
                       aria-label={t.sync.shufflePinAria}
-                      className="inline-flex h-7 w-7 items-center justify-center rounded-full text-[#475569] hover:bg-[#EFF1F5] hover:text-[#141619] dark:text-[#B3B4BD] dark:hover:bg-white/10"
+                      className="inline-flex h-6 w-6 items-center justify-center rounded-full text-[#475569] hover:bg-[#EEF6FF] dark:text-[#94A3B8] dark:hover:bg-[#122846]"
                     >
-                      <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <FontAwesomeIcon icon={faArrowsRotate} className="h-3 w-3" aria-hidden="true" />
                     </button>
                   )}
                 </div>
                 {hostStatus.running ? (
-                  <p className="font-mono-tech mt-1.5 text-lg tracking-[0.2em] text-[#141619] dark:text-white">
+                  <p className="font-mono-tech mt-1 text-base tracking-[0.2em] text-[#07152A] dark:text-white">
                     {hostStatus.pin}
                   </p>
                 ) : (
@@ -1137,7 +1180,7 @@ export function LanSyncView({
                     aria-label={t.sync.pinAria}
                     value={hostPin}
                     onChange={(e) => setHostPin(e.target.value.replace(/\D/g, '').slice(0, 4))}
-                    className="ns-well mt-1.5 h-9 w-full rounded-lg px-2.5 font-mono-tech text-sm tracking-[0.2em] text-[#141619] dark:text-white"
+                    className="ns-well mt-1 h-8 w-full rounded-lg px-2.5 font-mono-tech text-sm tracking-[0.2em] text-[#07152A] dark:text-white"
                   />
                 )}
               </div>
@@ -1146,32 +1189,35 @@ export function LanSyncView({
             {hostError && (
               <div
                 role="alert"
-                className="mt-4 flex items-start gap-2 rounded-xl border border-[#B23850]/30 bg-[#FDF2F4] p-3 text-xs font-bold text-[#9F2B42] dark:border-[#F4728A]/30 dark:bg-[#2B171D] dark:text-[#FDA4AF]"
+                className="ns-alert-danger mt-3 flex items-start gap-2 rounded-xl p-3 text-xs font-medium text-[#B91C1C] dark:text-[#FCA5A5]"
               >
-                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <FontAwesomeIcon
+                  icon={faTriangleExclamation}
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                />
                 <span>{hostError}</span>
               </div>
             )}
 
-            {/* Flat Hairline Activity Log */}
-            <div className="mt-4 border-t border-[#141619]/[0.07] pt-4 dark:border-white/[0.08]">
-              <p className="text-[10px] font-bold tracking-[0.06em] text-[#475569] uppercase dark:text-[#B3B4BD]">
+            <div className="mt-3.5 border-t border-[#07152A]/[0.07] pt-3 dark:border-[#85CED1]/[0.10]">
+              <p className="text-[10px] font-medium tracking-[0.06em] text-[#475569] uppercase dark:text-[#94A3B8]">
                 {t.sync.lastLogLabel}
               </p>
               {hostLogs.length === 0 ? (
-                <p className="font-mono-tech mt-1.5 text-[11px] text-[#475569] dark:text-[#94A3B8]">
+                <p className="font-mono-tech mt-1 text-[11px] text-[#475569] dark:text-[#94A3B8]">
                   {t.sync.localPrefix}: {counts.members} {t.sync.unitMembers} • {counts.periods}{' '}
-                  {t.sync.unitPeriods} • {counts.payments} {t.sync.unitBills}
+                  {t.sync.unitPeriods}
                 </p>
               ) : (
-                <ul className="mt-1.5 space-y-1">
+                <ul className="mt-1 space-y-0.5">
                   {hostLogs.map((log, i) => (
                     <li
                       key={i}
                       className={`font-mono-tech text-[11px] ${
                         i === 0
-                          ? 'text-[#047857] dark:text-[#34D399]'
-                          : 'text-[#475569] dark:text-[#B3B4BD]'
+                          ? 'text-[#059669] dark:text-[#10B981]'
+                          : 'text-[#475569] dark:text-[#94A3B8]'
                       }`}
                     >
                       {log}
@@ -1182,15 +1228,15 @@ export function LanSyncView({
             </div>
           </div>
 
-          <div className="mt-5">
+          <div className="mt-4">
             {!hostStatus.running ? (
               <button
                 type="button"
                 disabled={hostLoading}
                 onClick={() => void handleStartHostServer()}
-                className="ns-press ns-disabled-btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#141619] px-5 text-xs font-bold text-white hover:bg-[#232730] dark:bg-white dark:text-[#141619]"
+                className="ns-press ns-disabled-btn inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[#07152A] px-5 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
               >
-                <Power className="h-4 w-4" aria-hidden="true" />
+                <FontAwesomeIcon icon={faPowerOff} className="h-3.5 w-3.5" aria-hidden="true" />
                 {hostLoading ? '...' : t.sync.startHost}
               </button>
             ) : (
@@ -1198,24 +1244,23 @@ export function LanSyncView({
                 type="button"
                 disabled={hostLoading}
                 onClick={() => void handleStopHostServer()}
-                className="ns-press ns-disabled-btn inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-[#B23850]/30 bg-[#FDF2F4] px-5 text-xs font-bold text-[#9F2B42] hover:bg-[#FCE4E9] dark:border-[#F4728A]/30 dark:bg-[#2B171D] dark:text-[#FDA4AF]"
+                className="ns-press ns-disabled-btn ns-alert-danger inline-flex h-10 w-full items-center justify-center gap-2 rounded-full px-5 text-xs font-semibold text-[#B91C1C] dark:text-[#FCA5A5]"
               >
-                <Power className="h-4 w-4" aria-hidden="true" />
+                <FontAwesomeIcon icon={faPowerOff} className="h-3.5 w-3.5" aria-hidden="true" />
                 {t.sync.stopHost}
               </button>
             )}
           </div>
         </section>
 
-        {/* RIGHT COLUMN: MODE B + MODE C + LOCAL OVERVIEW */}
         <div
-          className={`flex flex-col gap-5 lg:col-span-7 ${
+          className={`flex-col gap-3 lg:col-span-7 ${
             mobileMode === 'scan' ? 'flex' : 'hidden lg:flex'
           }`}
         >
           {modeBCard}
           {modeCCard}
-          {localOverviewCard}
+          {tipsCard}
         </div>
       </div>
     </div>

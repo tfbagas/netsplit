@@ -2,6 +2,7 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
+  --font-display: "Darker Grotesque", "Hanken Grotesk Variable", "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-sans: "Hanken Grotesk Variable", "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
@@ -10,32 +11,63 @@
   :root {
     color-scheme: light;
     font-family: "Hanken Grotesk Variable", "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --ns-canvas: #F4F5F7;
+    --ns-canvas: #F4F7FA;
     --ns-surface: #FFFFFF;
-    --ns-well: #EFF1F5;
-    --ns-obsidian: #141619;
-    --ns-cobalt: #0A21C0;
-    --ns-cobalt-dark: #2563EB;
-    --ns-navy: #050A44;
-    --ns-cobalt-tint: #EEF2FF;
+    --ns-surface-secondary: #ECF5F7;
+    --ns-well: #EEF6FF;
+    --ns-obsidian: #07152A;
+    --ns-cobalt: #0B3D91;
+    --ns-cobalt-dark: #1D3590;
+    --ns-riviera: #1F6AA6;
+    --ns-cyan: #00A3D9;
+    --ns-navy: #07152A;
+    --ns-cobalt-tint: #E6ECFB;
     --ns-slate: #475569;
-    --ns-silver: #B3B4BD;
+    --ns-silver: #94A3B8;
     --ns-emerald: #059669;
-    --ns-amber: #F59E0B;
-    --ns-crimson: #B23850;
+    --ns-amber: #D97706;
+    --ns-pink: #D9267B;
   }
 
   .dark {
     color-scheme: dark;
-    --ns-canvas: #141619;
-    --ns-surface: #1D2028;
-    --ns-well: #151821;
+    --ns-canvas: #07152A;
+    --ns-surface: #0E2038;
+    --ns-surface-secondary: #122846;
+    --ns-well: #0A1A30;
+    --ns-emerald: #10B981;
+    --ns-amber: #FBBF24;
+    --ns-pink: #FF5CAE;
   }
 
   html,
   body {
     overflow-x: clip;
     font-family: "Hanken Grotesk Variable", "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    font-weight: 400;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(100, 116, 139, 0.25) transparent;
+  }
+
+  @media (max-width: 1023px), (pointer: coarse) {
+    html,
+    body {
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: "Darker Grotesque", "Hanken Grotesk Variable", "Hanken Grotesk", sans-serif;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
   }
 
   a[href],
@@ -61,13 +93,19 @@
   }
 
   :focus-visible {
-    outline: 2px solid #0A21C0;
+    outline: 2px solid #0B3D91;
     outline-offset: 2px;
   }
 
   .dark :focus-visible {
-    outline-color: #60A5FA;
+    outline-color: #00A3D9;
   }
+}
+
+.font-display {
+  font-family: "Darker Grotesque", "Hanken Grotesk Variable", "Hanken Grotesk", sans-serif;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
 }
 
 .font-mono-tech {
@@ -78,17 +116,6 @@
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
-}
-
-/* Architectural micro-dot canvas texture (1.8% Light / 2% Dark) */
-.ns-canvas-dots {
-  background-image: radial-gradient(rgba(20, 22, 25, 0.018) 1px, transparent 1px);
-  background-size: 20px 20px;
-}
-
-.dark .ns-canvas-dots {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px);
-  background-size: 20px 20px;
 }
 
 /* Hide horizontal scrollbar on touch carousels */
@@ -116,53 +143,126 @@
 
 /* High-contrast accessible disabled button state (WCAG AA compliant) */
 .ns-disabled-btn:disabled {
-  background-color: #E2E5EC;
+  background-color: #DCE6F2;
   color: #475569;
-  border-color: rgba(20, 22, 25, 0.08);
+  border-color: rgba(7, 21, 42, 0.08);
   opacity: 1;
 }
 
 .dark .ns-disabled-btn:disabled {
-  background-color: #252A35;
+  background-color: #162B47;
   color: #94A3B8;
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: rgba(133, 206, 209, 0.12);
   opacity: 1;
 }
 
-/* Surface Level 2: Primary Bento Container (Palet #6 Mechanical & Floaty) */
+/* Primary Card Surface (Light #FFFFFF / Dark #0E2038) */
 .ns-card {
   background-color: #FFFFFF;
-  border: 1px solid rgba(20, 22, 25, 0.07);
-  box-shadow: 0 2px 10px -2px rgba(20, 22, 25, 0.04);
+  border: 1px solid rgba(7, 21, 42, 0.07);
+  box-shadow: 0 2px 10px rgba(7, 21, 42, 0.03);
 }
 
 .dark .ns-card {
-  background-color: #1D2028;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: #0E2038;
+  border: 1px solid rgba(133, 206, 209, 0.10);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 4px 16px -4px rgba(0, 0, 0, 0.35);
+    inset 0 1px 0 rgba(255, 255, 255, 0.03),
+    0 4px 16px -4px rgba(0, 0, 0, 0.45);
 }
 
-/* Surface Level 4: Calibrated Inset Well (Inputs, Segmented Tracks, QR Stage) */
+/* Secondary Informational Bento Surface (Riviera Mist #ECF5F7 / Deep #122846) */
+.ns-card-riviera {
+  background-color: #ECF5F7;
+  border: 1px solid rgba(31, 106, 166, 0.12);
+}
+
+.dark .ns-card-riviera {
+  background-color: #122846;
+  border: 1px solid rgba(0, 163, 217, 0.16);
+}
+
+/* Calibrated Inset Well (Inputs, Segmented Tracks, QR Stage) */
 .ns-well {
-  background-color: #EFF1F5;
-  border: 1px solid rgba(20, 22, 25, 0.07);
-  box-shadow: inset 0 1px 1.5px rgba(20, 22, 25, 0.045);
+  background-color: #EEF6FF;
+  border: 1px solid rgba(11, 61, 145, 0.10);
+  box-shadow: inset 0 1px 1.5px rgba(7, 21, 42, 0.03);
 }
 
 .dark .ns-well {
-  background-color: #151821;
-  border: 1px solid rgba(255, 255, 255, 0.075);
+  background-color: #0A1A30;
+  border: 1px solid rgba(255, 255, 255, 0.08);
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
 }
 
-/* Cobalt-to-Midnight hero gradient */
+/* Lapis Scale Hero Gradient */
 .ns-hero-gradient {
-  background: linear-gradient(135deg, #0A21C0 0%, #050A44 100%);
+  background: linear-gradient(135deg, #3A5FCF 0%, #1D3590 100%);
 }
 
-/* Layer 1: Single Primary Frosted Glass Capsule Track (Navbar Utama Only — Light & Dark Mode) */
+.dark .ns-hero-gradient {
+  background: linear-gradient(135deg, #1D3590 0%, #0B1540 100%);
+  border: 1px solid rgba(0, 163, 217, 0.25);
+}
+
+/* Micro-halftone corner accent restricted strictly to the blue Hero Card */
+.ns-hero-halftone::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 55%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: radial-gradient(circle, #FFFFFF 1.15px, transparent 1.25px);
+  background-size: 8px 8px;
+  -webkit-mask-image: radial-gradient(circle at 96% 6%, #000 0%, rgba(0, 0, 0, 0.55) 38%, transparent 72%);
+  mask-image: radial-gradient(circle at 96% 6%, #000 0%, rgba(0, 0, 0, 0.55) 38%, transparent 72%);
+}
+
+/* Semantic Status & Alert Surfaces (No sweet pastel tints) */
+.ns-alert-pink {
+  background-color: rgba(255, 92, 174, 0.10);
+  border: 1px solid rgba(217, 38, 123, 0.20);
+}
+
+.dark .ns-alert-pink {
+  background-color: rgba(255, 92, 174, 0.14);
+  border: 1px solid rgba(255, 92, 174, 0.28);
+}
+
+.ns-alert-amber {
+  background-color: rgba(217, 119, 6, 0.09);
+  border: 1px solid rgba(217, 119, 6, 0.22);
+}
+
+.dark .ns-alert-amber {
+  background-color: rgba(251, 191, 36, 0.12);
+  border: 1px solid rgba(251, 191, 36, 0.25);
+}
+
+.ns-alert-emerald {
+  background-color: rgba(5, 150, 105, 0.09);
+  border: 1px solid rgba(5, 150, 105, 0.20);
+}
+
+.dark .ns-alert-emerald {
+  background-color: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.26);
+}
+
+.ns-alert-danger {
+  background-color: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.22);
+}
+
+.dark .ns-alert-danger {
+  background-color: rgba(248, 113, 113, 0.12);
+  border: 1px solid rgba(248, 113, 113, 0.26);
+}
+
+/* Layer 1: Single Primary Frosted Glass Capsule Track (Navbar Utama Only - Light & Dark Mode) */
 .ns-nav-glass-track {
   position: absolute;
   inset: 0;
@@ -222,7 +322,7 @@
     0 6px 18px rgba(0, 0, 0, 0.4);
 }
 
-/* Concentric Outer Glass Rim (Pure Specular Bevel — No Nested backdrop-filter) */
+/* Concentric Outer Glass Rim (Pure Specular Bevel - No Nested backdrop-filter) */
 .ns-liquid-lens-rim {
   position: absolute;
   inset: 0;
@@ -246,7 +346,7 @@
   );
 }
 
-/* Concentric Inner Lens Core (Pure Radial Specular Depth — No Nested backdrop-filter) */
+/* Concentric Inner Lens Core (Pure Radial Specular Depth - No Nested backdrop-filter) */
 .ns-liquid-lens-core {
   position: absolute;
   inset: 4px;
@@ -335,18 +435,14 @@
     box-shadow 160ms ease;
   box-shadow:
     inset 0 2px 1.5px rgba(255, 255, 255, 0.98),
-    inset 0 -2px 3px rgba(56, 189, 248, 0.52),
-    inset 2px 0 3px rgba(10, 33, 192, 0.34),
-    inset -2px 0 3px rgba(168, 85, 247, 0.22),
-    0 10px 26px -4px rgba(10, 33, 192, 0.24);
+    inset 0 -2px 3px rgba(15, 23, 42, 0.14),
+    0 10px 26px -4px rgba(15, 23, 42, 0.16);
 }
 
 .dark .ns-liquid-pill-pressed {
   box-shadow:
     inset 0 2px 1.5px rgba(255, 255, 255, 0.8),
-    inset 0 -2px 3px rgba(56, 189, 248, 0.48),
-    inset 2px 0 3px rgba(96, 165, 250, 0.38),
-    inset -2px 0 3px rgba(168, 85, 247, 0.26),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.18),
     0 12px 30px -4px rgba(0, 0, 0, 0.58);
 }
 
@@ -356,18 +452,14 @@
     width 160ms cubic-bezier(0.22, 1, 0.36, 1);
   box-shadow:
     inset 0 2px 1.5px rgba(255, 255, 255, 0.98),
-    inset 0 -2px 3px rgba(56, 189, 248, 0.54),
-    inset 2px 0 3px rgba(10, 33, 192, 0.36),
-    inset -2px 0 3px rgba(168, 85, 247, 0.24),
-    0 12px 28px -4px rgba(10, 33, 192, 0.26);
+    inset 0 -2px 3px rgba(15, 23, 42, 0.16),
+    0 12px 28px -4px rgba(15, 23, 42, 0.18);
 }
 
 .dark .ns-liquid-pill-dragging {
   box-shadow:
     inset 0 2px 1.5px rgba(255, 255, 255, 0.84),
-    inset 0 -2px 3px rgba(56, 189, 248, 0.5),
-    inset 2px 0 3px rgba(96, 165, 250, 0.4),
-    inset -2px 0 3px rgba(168, 85, 247, 0.28),
+    inset 0 -2px 3px rgba(255, 255, 255, 0.2),
     0 14px 32px -4px rgba(0, 0, 0, 0.62);
 }
 
@@ -402,19 +494,6 @@
 }
 
 /* Dual-Theme Split-Horizon Mechanical Reveal Intro Choreography (60fps GPU transform/opacity) */
-.ns-intro-grid-dark {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
-
-.ns-intro-grid-light {
-  background-image:
-    linear-gradient(to right, rgba(20, 22, 25, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(20, 22, 25, 0.035) 1px, transparent 1px);
-  background-size: 48px 48px;
-}
 
 @keyframes ns-horizon-expand {
   from {
@@ -466,11 +545,11 @@
     transform: scaleY(0.75);
   }
   50% {
-    background-color: #93C5FD;
+    background-color: #38BDF8;
     transform: scaleY(1.18);
   }
   100% {
-    background-color: #60A5FA;
+    background-color: #00A3D9;
     transform: scaleY(1);
   }
 }
@@ -481,11 +560,11 @@
     transform: scaleY(0.75);
   }
   50% {
-    background-color: #2563EB;
+    background-color: #3A5FCF;
     transform: scaleY(1.18);
   }
   100% {
-    background-color: #0A21C0;
+    background-color: #0B3D91;
     transform: scaleY(1);
   }
 }

@@ -54,7 +54,7 @@ function withTimeout<T>(promise: Promise<T>, timeoutMs: number, message: string)
 function enhanceCanvasForOcr(canvas: HTMLCanvasElement): string {
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
   if (!ctx) {
-    throw new Error('Browser tidak mendukung HTML5 Canvas 2D.')
+    throw new Error('Browser tidak mendukung pemrosesan gambar.')
   }
   const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height)
   const data = imageData.data
@@ -519,7 +519,7 @@ async function recognizeCanvasWithOcr(
   }
 
   assertActive()
-  onProgress?.(progressRange.start, 'Menyiapkan mesin OCR offline (ind+eng)...')
+  onProgress?.(progressRange.start, 'Menyiapkan pemindai teks lokal (ID & EN)...')
 
   const tesseractMod = await import('tesseract.js')
   assertActive()
@@ -529,7 +529,7 @@ async function recognizeCanvasWithOcr(
     (tesseractMod as unknown as { default?: { createWorker?: typeof tesseractMod.createWorker } })
       .default?.createWorker
   if (!createWorkerFn) {
-    throw new Error('Mesin OCR Tesseract tidak dapat dimuat di browser ini.')
+    throw new Error('Pemindai teks gambar tidak dapat dimuat di browser ini.')
   }
 
   const span = Math.max(5, progressRange.end - progressRange.start)
@@ -546,7 +546,7 @@ async function recognizeCanvasWithOcr(
             ? 'Membaca teks dari gambar...'
             : msg.status === 'loading language traineddata'
               ? 'Memuat kamus bahasa Indonesia & Inggris...'
-              : 'Menjalankan proses OCR offline...'
+              : 'Memindai teks dari gambar secara lokal...'
         onProgress?.(mapped, statusText)
       }
     },
@@ -737,7 +737,7 @@ export async function parsePdfFile(
 
     // Automatic OCR fallback when PDF has no text layer (scanned image PDF)
     if (allLines.length === 0 && totalPages >= 1) {
-      onProgress?.(45, 'PDF tanpa lapisan teks, merender halaman 1 untuk OCR offline...')
+      onProgress?.(45, 'PDF tanpa lapisan teks, membaca gambar halaman pertama...')
       const firstPage = await pdf.getPage(1)
       assertActive()
 
@@ -778,12 +778,12 @@ export async function parsePdfFile(
       const warnings: string[] = []
       if (totalPages > 1) {
         warnings.push(
-          'PDF hasil scan diproses otomatis menggunakan OCR pada halaman pertama. Jika peserta berada di halaman lain, unggah screenshot halaman tersebut.',
+          'PDF hasil scan diproses otomatis pada halaman pertama. Jika peserta berada di halaman lain, unggah foto halaman tersebut.',
         )
       }
       if (ocrRows.length === 0) {
         warnings.push(
-          'PDF hasil scan telah dibaca OCR, namun belum ditemukan nama peserta yang valid. Periksa teks mentah atau tambahkan baris manual.',
+          'PDF hasil scan telah dibaca, namun belum ditemukan nama peserta yang valid. Periksa teks mentah atau tambahkan baris manual.',
         )
       }
 
@@ -830,7 +830,7 @@ async function preprocessImageForOcr(file: File): Promise<{
     const img = await new Promise<HTMLImageElement>((resolve, reject) => {
       const el = new Image()
       el.onload = () => resolve(el)
-      el.onerror = () => reject(new Error('Gagal memuat gambar untuk diproses OCR.'))
+      el.onerror = () => reject(new Error('Gagal memuat gambar untuk diproses.'))
       el.src = objectUrl
     })
 
@@ -843,7 +843,7 @@ async function preprocessImageForOcr(file: File): Promise<{
     canvas.height = height
     const ctx = canvas.getContext('2d', { willReadFrequently: true })
     if (!ctx) {
-      throw new Error('Browser tidak mendukung HTML5 Canvas 2D.')
+      throw new Error('Browser tidak mendukung pemrosesan gambar.')
     }
 
     ctx.drawImage(img, 0, 0, width, height)
@@ -880,7 +880,7 @@ export async function parseImageWithOcr(
   const warnings: string[] = []
   if (rows.length === 0) {
     warnings.push(
-      'OCR tidak menemukan baris nama peserta yang valid setelah penyaringan jadwal. Periksa pratinjau teks mentah atau tambahkan baris manual.',
+      'Belum ditemukan baris nama peserta yang valid setelah penyaringan jadwal. Periksa pratinjau teks mentah atau tambahkan baris manual.',
     )
   }
 

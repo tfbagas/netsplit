@@ -13,20 +13,7 @@ interface AppEntryIntroProps {
   onDismiss: () => void
 }
 
-const VERNIER_TICKS = 48
-
-function CornerCross({ className, isDark }: { className: string; isDark: boolean }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`pointer-events-none absolute font-mono-tech text-sm leading-none font-normal select-none ${
-        isDark ? 'text-white/25' : 'text-[#141619]/25'
-      } ${className}`}
-    >
-      +
-    </span>
-  )
-}
+const VERNIER_TICKS = Array.from({ length: 48 }, (_, i) => i)
 
 export function AppEntryIntro({
   visible,
@@ -52,22 +39,22 @@ export function AppEntryIntro({
     })
   }, [onDismiss])
 
-  // Lock both html and body scroll while intro dialog is open (prevents scrollbar leak)
+  // Lock both html and body scroll while onboarding intro is mounted
   useEffect(() => {
     if (!visible) return
-    const prevHtmlOverflow = document.documentElement.style.overflow
-    const prevBodyOverflow = document.body.style.overflow
+    const prevHtml = document.documentElement.style.overflow
+    const prevBody = document.body.style.overflow
     document.documentElement.style.overflow = 'hidden'
     document.body.style.overflow = 'hidden'
     return () => {
-      document.documentElement.style.overflow = prevHtmlOverflow
-      document.body.style.overflow = prevBodyOverflow
+      document.documentElement.style.overflow = prevHtml
+      document.body.style.overflow = prevBody
     }
   }, [visible])
 
   useEffect(() => {
     if (!visible) return
-    const autoTimer = window.setTimeout(beginDismiss, 1550)
+    const autoTimer = window.setTimeout(beginDismiss, 1650)
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()
@@ -89,149 +76,123 @@ export function AppEntryIntro({
 
   const isDark = theme === 'dark'
   const cleanName = greetingName.trim() || 'Bagas'
-  const periodPrefix = language === 'en' ? 'PERIOD' : 'PERIODE'
-  const technicalPeriodLine = `NETSPLIT // ${periodPrefix} ${periodLabel.toUpperCase()}`
+  const periodCaption =
+    language === 'en'
+      ? `Shared WiFi ledger • ${periodLabel}`
+      : `Pembukuan iuran WiFi • ${periodLabel}`
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label={`${helloWord}, ${cleanName}`}
-      className={`ns-intro-overlay fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden px-6 ${
-        isDark
-          ? 'ns-intro-grid-dark bg-[#141619] text-white'
-          : 'ns-intro-grid-light bg-[#F4F5F7] text-[#141619]'
+      className={`ns-intro-overlay fixed inset-0 z-[100] flex flex-col items-center justify-between overflow-hidden px-5 py-9 sm:py-12 ${
+        isDark ? 'bg-[#07152A] text-white' : 'bg-[#F4F7FA] text-[#07152A]'
       } ${exiting ? 'ns-intro-overlay-exit' : ''}`}
     >
-      {/* Subtle Cobalt Ambient Radial Glow */}
+      {/* Dual-Theme Radial Stage Glow (Light #3A5FCF 10% / Dark #00A3D9 14%) */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background: isDark
-            ? 'radial-gradient(60% 45% at 50% 48%, rgba(37, 99, 235, 0.14) 0%, rgba(20, 22, 25, 0) 70%)'
-            : 'radial-gradient(60% 45% at 50% 48%, rgba(10, 33, 192, 0.08) 0%, rgba(244, 245, 247, 0) 70%)',
+            ? 'radial-gradient(88% 52% at 50% 0%, rgba(0, 163, 217, 0.14) 0%, rgba(0, 163, 217, 0.05) 45%, rgba(7, 21, 42, 0) 78%)'
+            : 'radial-gradient(88% 52% at 50% 0%, rgba(58, 95, 207, 0.10) 0%, rgba(31, 106, 166, 0.04) 45%, rgba(244, 247, 250, 0) 78%)',
         }}
       />
 
-      {/* Precision + Corner Crosshairs (All 4 Corners on All Viewports) */}
-      <CornerCross isDark={isDark} className="top-6 left-6 sm:top-8 sm:left-8" />
-      <CornerCross isDark={isDark} className="top-6 right-6 sm:top-8 sm:right-8" />
-      <CornerCross isDark={isDark} className="bottom-6 left-6 sm:bottom-8 sm:left-8" />
-      <CornerCross isDark={isDark} className="right-6 bottom-6 sm:right-8 sm:bottom-8" />
-
-      {/* Top Micro-Telemetry Line */}
-      <div className="ns-curtain-upper pointer-events-none absolute top-6 inset-x-0 z-10 flex justify-center sm:top-8">
+      {/* Top Brand Mark */}
+      <div className="ns-curtain-upper relative z-10 flex items-center gap-2.5">
+        <span className="ns-hero-gradient inline-flex h-8 w-8 items-center justify-center rounded-xl text-white shadow-xs">
+          <NetSplitLogo className="h-4 w-4" strokeWidth={2.4} />
+        </span>
         <span
-          className={`font-mono-tech text-[10px] tracking-[0.18em] uppercase ${
-            isDark ? 'text-white/40' : 'text-[#475569]/70'
+          className={`font-display text-xl font-extrabold tracking-[-0.025em] ${
+            isDark ? 'text-white' : 'text-[#07152A]'
           }`}
         >
-          SYS // OFFLINE-READY
+          NetSplit
         </span>
       </div>
 
-      {/* Subtle Giant NETSPLIT Watermark at 3% opacity */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden select-none"
-      >
-        <span
-          className={`text-[22vw] leading-none font-extrabold tracking-[0.06em] opacity-[0.03] ${
-            isDark ? 'text-white' : 'text-[#141619]'
-          }`}
-        >
-          NETSPLIT
-        </span>
-      </div>
-
-      {/* Full-Bleed Split-Horizon Mechanical Composition */}
-      <div className="relative z-10 flex w-full max-w-[740px] flex-col items-center text-center">
-        {/* UPPER PLANE: Masked Kinetic Reveal Upward */}
-        <div className="ns-curtain-upper w-full overflow-hidden pb-4 sm:pb-5">
-          <div className="ns-reveal-up flex flex-col items-center">
-            <NetSplitLogo
-              className={`mb-3 h-8 w-8 sm:mb-4 sm:h-10 sm:w-10 ${
-                isDark ? 'text-[#60A5FA]' : 'text-[#0A21C0]'
-              }`}
-              strokeWidth={2.2}
-            />
-            <h1
-              className={`text-[42px] leading-[1.03] font-extrabold tracking-[-0.04em] sm:text-[72px] ${
-                isDark ? 'text-white' : 'text-[#141619]'
-              }`}
-            >
-              {helloWord}, {cleanName}
-            </h1>
-          </div>
-        </div>
-
-        {/* SPLIT-HORIZON RULE + Center Diamond Anchor */}
-        <div className="ns-curtain-horizon relative flex w-full items-center justify-center">
-          <div
-            aria-hidden="true"
-            className="ns-horizon-rule h-[1.5px] w-full"
-            style={{
-              background: isDark
-                ? 'linear-gradient(90deg, rgba(10,33,192,0) 0%, #2563EB 22%, #60A5FA 50%, #2563EB 78%, rgba(10,33,192,0) 100%)'
-                : 'linear-gradient(90deg, rgba(10,33,192,0) 0%, #0A21C0 22%, #2563EB 50%, #0A21C0 78%, rgba(10,33,192,0) 100%)',
-            }}
-          />
-          <span
-            aria-hidden="true"
-            className={`ns-horizon-node absolute h-1.5 w-1.5 rotate-45 ${
-              isDark ? 'bg-[#60A5FA]' : 'bg-[#0A21C0]'
-            }`}
-          />
-        </div>
-
-        {/* LOWER PLANE: Masked Technical Geist Mono Reveal Downward */}
-        <div className="ns-curtain-lower w-full overflow-hidden pt-4 sm:pt-5">
-          <p
-            className={`ns-reveal-down font-mono-tech text-[11px] tracking-[0.2em] uppercase sm:text-[13px] ${
-              isDark ? 'text-[#CBD5E1]' : 'text-[#475569]'
+      {/* Center Display Greeting + Horizon Divider + 48-Tick Vernier */}
+      <div className="relative z-10 flex w-full max-w-lg flex-col items-center text-center">
+        <div className="ns-curtain-upper w-full overflow-hidden pb-1.5">
+          <h1
+            className={`ns-reveal-up font-display text-[44px] leading-[1.02] font-black tracking-[-0.025em] sm:text-[64px] ${
+              isDark ? 'text-white' : 'text-[#07152A]'
             }`}
           >
-            {technicalPeriodLine}
-          </p>
+            {helloWord}, {cleanName}
+          </h1>
         </div>
-      </div>
 
-      {/* Bottom 48-Tick Precision Vernier Scale + Skip Capsule */}
-      <div className="ns-curtain-lower absolute inset-x-0 bottom-7 z-10 mx-auto flex w-full max-w-6xl flex-col items-center gap-4 px-6 sm:bottom-10 sm:flex-row sm:justify-center">
+        {/* Horizon Divider */}
         <div
           aria-hidden="true"
-          className="flex h-3.5 w-52 items-end justify-between gap-[2px] sm:w-72"
+          className="ns-curtain-horizon relative my-4 flex w-full max-w-sm items-center justify-center"
         >
-          {Array.from({ length: VERNIER_TICKS }).map((_, idx) => {
-            const isMajor = idx % 8 === 0 || idx === VERNIER_TICKS - 1
+          <div
+            className={`ns-horizon-rule h-px w-full ${
+              isDark
+                ? 'bg-gradient-to-r from-transparent via-[#00A3D9]/80 to-transparent'
+                : 'bg-gradient-to-r from-transparent via-[#0B3D91]/65 to-transparent'
+            }`}
+          />
+          <span
+            className={`ns-horizon-node absolute h-2 w-2 rotate-45 border ${
+              isDark ? 'border-[#00A3D9] bg-[#07152A]' : 'border-[#0B3D91] bg-[#F4F7FA]'
+            }`}
+          />
+        </div>
+
+        <div className="ns-curtain-lower w-full overflow-hidden pt-1">
+          <p
+            className={`ns-reveal-down text-xs font-normal sm:text-sm ${
+              isDark ? 'text-[#94A3B8]' : 'text-[#475569]'
+            }`}
+          >
+            {periodCaption}
+          </p>
+        </div>
+
+        {/* 48-Tick Vernier Scale */}
+        <div
+          aria-hidden="true"
+          className="ns-curtain-lower mt-7 flex h-6 w-full max-w-[312px] items-end justify-between gap-[2px] px-1"
+        >
+          {VERNIER_TICKS.map((idx) => {
+            const isMajor = idx % 6 === 0 || idx === 47
+            const isMid = !isMajor && idx % 3 === 0
+            const heightClass = isMajor ? 'h-4' : isMid ? 'h-2.5' : 'h-1.5'
             return (
               <span
                 key={idx}
-                className={`w-[1.5px] rounded-full ${
+                className={`w-[2px] rounded-full ${heightClass} ${
                   isDark ? 'ns-vernier-tick-dark' : 'ns-vernier-tick-light'
-                } ${isMajor ? 'h-3.5' : 'h-2'}`}
-                style={{ animationDelay: `${120 + idx * 16}ms` }}
+                }`}
+                style={{ animationDelay: `${80 + idx * 14}ms` }}
               />
             )
           })}
         </div>
+      </div>
 
+      {/* Bottom High-Contrast Skip Pill */}
+      <div className="ns-curtain-lower relative z-10">
         <button
           type="button"
           onClick={beginDismiss}
-          className={`ns-press inline-flex min-h-11 items-center justify-center gap-2 rounded-full border px-5 text-xs font-semibold transition-colors sm:absolute sm:right-6 ${
+          className={`ns-press inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 text-xs shadow-sm transition-colors ${
             isDark
-              ? 'border-white/15 bg-white/[0.04] text-[#CBD5E1] hover:border-white/35 hover:text-white'
-              : 'border-[#141619]/15 bg-white/80 text-[#475569] hover:border-[#141619]/30 hover:text-[#141619]'
+              ? 'bg-[#00A3D9] font-bold text-[#07152A] hover:bg-[#38BDF8]'
+              : 'bg-[#07152A] font-semibold text-white hover:bg-[#0B3D91]'
           }`}
         >
           <span>{skipLabel}</span>
           <kbd
-            className={`font-mono-tech hidden rounded px-1.5 py-0.5 text-[10px] font-semibold sm:inline-flex ${
-              isDark
-                ? 'border border-white/15 bg-white/10 text-white/75'
-                : 'border border-[#141619]/12 bg-[#F4F5F7] text-[#475569]'
+            className={`font-mono-tech hidden rounded px-1.5 py-0.5 text-[10px] sm:inline-flex ${
+              isDark ? 'bg-[#07152A]/12 text-[#07152A]' : 'bg-white/15 text-white'
             }`}
           >
             ESC

@@ -38,6 +38,19 @@ export interface Translations {
     perPersonUnit: string
     addManual: string
     importFile: string
+    quickAddShort: string
+    quickImportShort: string
+    quickCashbookShort: string
+    quickRemindShort: string
+    quickCopiedShort: string
+    roundingChipPrefix: string
+    roundingChipNone: string
+    editBillBtn: string
+    openCashbook: string
+    membersSectionTitle: string
+    participantsUnit: string
+    roundShort500: string
+    roundShort1000: string
     totalBillLabel: string
     peopleUnit: string
     roundingOverlineNone: string
@@ -55,6 +68,7 @@ export interface Translations {
     statPartialSub: string
     statPaid: string
     statPaidSub: string
+    progressTrendTitle: string
     trendTitle: string
     trendToggleShow: string
     trendToggleHide: string
@@ -103,6 +117,8 @@ export interface Translations {
     leave: string
     graduated: string
     macCount: string
+    statTotalMembers: string
+    statTotalDevices: string
     searchPlaceholder: string
     filterAll: string
     slideDeleteAll: string
@@ -338,6 +354,8 @@ export interface Translations {
     fromRounding: string
     manualIn: string
     manualOut: string
+    inflowLabel: string
+    outflowLabel: string
     addTitle: string
     typeLabel: string
     periodLabel: string
@@ -412,7 +430,20 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
       perPersonUnit: '/ orang',
       addManual: '+ Tambah',
       importFile: 'Impor File',
-      totalBillLabel: 'TOTAL TAGIHAN',
+      quickAddShort: 'Tambah',
+      quickImportShort: 'Impor',
+      quickCashbookShort: 'Buku Kas',
+      quickRemindShort: 'Tagih',
+      quickCopiedShort: 'Disalin',
+      roundingChipPrefix: 'Bulat Rp',
+      roundingChipNone: 'Tanpa bulat',
+      editBillBtn: 'Ubah Tagihan',
+      openCashbook: 'Buka Buku Kas',
+      membersSectionTitle: 'Daftar Peserta',
+      participantsUnit: 'Peserta',
+      roundShort500: 'Bulat 500',
+      roundShort1000: 'Bulat 1rb',
+      totalBillLabel: 'Total Tagihan',
       peopleUnit: 'Orang',
       roundingOverlineNone: 'PEMBULATAN • TANPA',
       roundingOverlinePrefix: 'PEMBULATAN • RP',
@@ -429,13 +460,14 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
       statPartialSub: 'sebagian',
       statPaid: 'Lunas',
       statPaidSub: 'lunas',
-      trendTitle: 'Tren Pemasukan 6 Bulan',
+      progressTrendTitle: 'PROGRES & TREN',
+      trendTitle: 'Tren 6 Bulan',
       trendToggleShow: 'Lihat Tren',
       trendToggleHide: 'Sembunyikan',
       cashCardTitle: 'SALDO KAS WIFI',
       cashCardSub: 'Catatan kas bulan ini',
       quickRemindLabel: 'Tagih Cepat',
-      copyUnpaidList: 'Salin Daftar Belum Bayar',
+      copyUnpaidList: 'Salin Belum Bayar',
       copiedUnpaidList: 'Tersalin',
       dueBannerPrefix: 'Jatuh tempo Tgl',
       dueBannerOverdue: 'Telat',
@@ -477,6 +509,8 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
       leave: 'Cuti',
       graduated: 'Selesai',
       macCount: 'MAC',
+      statTotalMembers: 'Total Anggota',
+      statTotalDevices: 'Total Perangkat',
       searchPlaceholder: 'Cari nama, instansi, WA, atau MAC',
       filterAll: 'Semua',
       slideDeleteAll: 'Geser untuk Hapus Semua Anggota',
@@ -508,7 +542,7 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
       waPlaceholder: '08...',
       instLabel: 'Sekolah / Instansi',
       instPlaceholder: 'Opsional',
-      customDueLabel: 'Jatuh Tempo Khusus (1–31)',
+      customDueLabel: 'Jatuh Tempo Khusus (1-31)',
       customDuePlaceholderPrefix: 'Default Tgl',
       customDueHintPrefix: 'Kosongkan untuk mengikuti jadwal utama (Tgl',
       statusLabel: 'Status Keanggotaan',
@@ -714,6 +748,8 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
       fromRounding: 'Surplus Pembulatan',
       manualIn: 'Kas Masuk',
       manualOut: 'Kas Keluar',
+      inflowLabel: 'Pemasukan',
+      outflowLabel: 'Pengeluaran',
       addTitle: 'Catat Transaksi Kas',
       typeLabel: 'Jenis',
       periodLabel: 'Periode',
@@ -786,7 +822,20 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
       perPersonUnit: '/ person',
       addManual: '+ Add',
       importFile: 'Import File',
-      totalBillLabel: 'TOTAL BILL',
+      quickAddShort: 'Add',
+      quickImportShort: 'Import',
+      quickCashbookShort: 'Cashbook',
+      quickRemindShort: 'Remind',
+      quickCopiedShort: 'Copied',
+      roundingChipPrefix: 'Round Rp',
+      roundingChipNone: 'Exact split',
+      editBillBtn: 'Edit Bill',
+      openCashbook: 'Open Cashbook',
+      membersSectionTitle: 'Members Billing',
+      participantsUnit: 'Members',
+      roundShort500: 'Round 500',
+      roundShort1000: 'Round 1k',
+      totalBillLabel: 'Total Bill',
       peopleUnit: 'Members',
       roundingOverlineNone: 'ROUNDING • NONE',
       roundingOverlinePrefix: 'ROUNDING • RP',
@@ -803,13 +852,14 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
       statPartialSub: 'partial',
       statPaid: 'Paid',
       statPaidSub: 'paid',
-      trendTitle: '6-Month Collection Trend',
+      progressTrendTitle: 'PROGRESS & TREND',
+      trendTitle: '6-Month Trend',
       trendToggleShow: 'Show Trend',
       trendToggleHide: 'Hide Trend',
       cashCardTitle: 'WIFI CASH BALANCE',
       cashCardSub: 'Cashbook entries',
       quickRemindLabel: 'Quick Remind',
-      copyUnpaidList: 'Copy Unpaid List',
+      copyUnpaidList: 'Copy Unpaid',
       copiedUnpaidList: 'Copied',
       dueBannerPrefix: 'Due Day',
       dueBannerOverdue: 'Overdue',
@@ -851,6 +901,8 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
       leave: 'On Leave',
       graduated: 'Finished',
       macCount: 'MAC',
+      statTotalMembers: 'Total Members',
+      statTotalDevices: 'Total Devices',
       searchPlaceholder: 'Search name, org, WA, or MAC',
       filterAll: 'All',
       slideDeleteAll: 'Slide to Delete All Members',
@@ -881,7 +933,7 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
       waPlaceholder: '08...',
       instLabel: 'School / Organization',
       instPlaceholder: 'Optional',
-      customDueLabel: 'Custom Due Day (1–31)',
+      customDueLabel: 'Custom Due Day (1-31)',
       customDuePlaceholderPrefix: 'Default Day',
       customDueHintPrefix: 'Leave blank to use default due day (Day',
       statusLabel: 'Membership Status',
@@ -1087,6 +1139,8 @@ export const TRANSLATIONS: Record<AppLanguage, Translations> = {
       fromRounding: 'Rounding Surplus',
       manualIn: 'Cash In',
       manualOut: 'Cash Out',
+      inflowLabel: 'Inflow',
+      outflowLabel: 'Outflow',
       addTitle: 'Record Cash Entry',
       typeLabel: 'Type',
       periodLabel: 'Period',

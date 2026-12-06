@@ -1,4 +1,5 @@
-import { Sun, X } from 'lucide-react'
+import { faQrcode, faXmark } from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { useDialogFocus } from '../hooks/useDialogFocus'
@@ -47,68 +48,68 @@ export function QrisLightboxModal({
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose()
       }}
-      className="ns-modal-backdrop fixed inset-0 z-[90] flex items-center justify-center bg-[#0B0D11]/80 p-4 backdrop-blur-md sm:p-8"
+      className="ns-modal-backdrop fixed inset-0 z-[70] flex items-center justify-center bg-[#07152A]/85 p-4 backdrop-blur-md sm:p-8"
     >
-      {/* Solid high-contrast white scan surface centered over dark translucent scrim */}
       <div
         ref={dialogRef}
-        className="ns-qris-zoom relative flex w-full max-w-md flex-col items-center rounded-[28px] border border-[#141619]/12 bg-white p-6 text-center shadow-2xl"
+        className="ns-qris-zoom relative flex w-full max-w-md flex-col items-center rounded-[24px] border border-[#07152A]/10 bg-white p-5 text-center shadow-2xl sm:p-6"
       >
         <button
           type="button"
           onClick={onClose}
           aria-label={isEn ? 'Close QRIS preview' : 'Tutup pratinjau QRIS'}
-          className="ns-press absolute top-4 right-4 inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#EFF1F5] text-[#141619] hover:bg-[#E2E5EC]"
+          className="ns-press absolute top-3.5 right-3.5 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[#EEF6FF] text-[#07152A] hover:bg-[#DCEAF9]"
         >
-          <X className="h-5 w-5" aria-hidden="true" />
+          <FontAwesomeIcon icon={faXmark} className="h-4 w-4" aria-hidden="true" />
         </button>
 
-        <span className="inline-flex items-center gap-1.5 rounded-md bg-[#EEF2FF] px-2.5 py-1 text-[11px] font-bold text-[#0A21C0]">
-          <Sun className="h-3.5 w-3.5" aria-hidden="true" />
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6ECFB] px-3 py-1 text-[11px] font-semibold text-[#0B3D91]">
+          <FontAwesomeIcon icon={faQrcode} className="h-3 w-3" aria-hidden="true" />
           {isEn ? 'QRIS • Ready to Scan' : 'QRIS • Siap Pindai'}
         </span>
+
         <h2
           id="qris-lightbox-title"
-          className="mt-2.5 text-lg font-extrabold tracking-tight text-[#141619]"
+          className="font-display mt-2.5 text-2xl font-extrabold text-[#07152A]"
         >
           {adminName || (isEn ? 'WiFi Manager' : 'Pengelola WiFi')}
         </h2>
         {paymentInfo && (
-          <p className="mt-0.5 text-xs font-medium text-[#475569]">{paymentInfo}</p>
+          <p className="mt-0.5 text-xs font-normal text-[#475569]">{paymentInfo}</p>
         )}
 
-        {/* Viewfinder corner brackets framing QRIS code */}
-        <div className="relative mt-5 w-full overflow-hidden rounded-2xl border border-[#141619]/10 bg-white p-5 shadow-inner">
+        {/* 4 Viewfinder Corner Brackets */}
+        <div className="relative mt-4 w-full overflow-hidden rounded-2xl border border-[#1F6AA6]/14 bg-[#ECF5F7] p-5">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-3 left-3 h-2.5 w-2.5 rounded-tl-[2px] border-t-2 border-l-2 border-[#0A21C0]/40"
+            className="pointer-events-none absolute top-3 left-3 h-4 w-4 rounded-tl-sm border-t-2 border-l-2 border-[#0B3D91]"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-3 right-3 h-2.5 w-2.5 rounded-tr-[2px] border-t-2 border-r-2 border-[#0A21C0]/40"
+            className="pointer-events-none absolute top-3 right-3 h-4 w-4 rounded-tr-sm border-t-2 border-r-2 border-[#0B3D91]"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-3 left-3 h-2.5 w-2.5 rounded-bl-[2px] border-b-2 border-l-2 border-[#0A21C0]/40"
+            className="pointer-events-none absolute bottom-3 left-3 h-4 w-4 rounded-bl-sm border-b-2 border-l-2 border-[#0B3D91]"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute right-3 bottom-3 h-2.5 w-2.5 rounded-br-[2px] border-r-2 border-b-2 border-[#0A21C0]/40"
+            className="pointer-events-none absolute right-3 bottom-3 h-4 w-4 rounded-br-sm border-r-2 border-b-2 border-[#0B3D91]"
           />
 
           <img
             src={imageDataUrl}
             alt={isEn ? 'WiFi payment QRIS code' : 'Kode QRIS pembayaran WiFi'}
-            width={400}
-            height={400}
-            className="mx-auto max-h-[60vh] w-auto object-contain"
+            width={380}
+            height={380}
+            className="mx-auto max-h-[58vh] w-auto rounded-lg bg-white object-contain p-2"
           />
         </div>
 
         <button
           type="button"
           onClick={onClose}
-          className="ns-press mt-5 inline-flex min-h-11 items-center rounded-full bg-[#141619] px-6 text-xs font-bold text-white hover:bg-[#272B36]"
+          className="ns-press mt-4 inline-flex min-h-11 items-center rounded-full bg-[#07152A] px-6 text-xs font-semibold text-white hover:bg-[#0B3D91]"
         >
           {isEn ? 'Close' : 'Tutup'}
         </button>

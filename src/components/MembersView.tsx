@@ -1,4 +1,16 @@
-import { Pencil, Plus, Search, Upload, UserPlus, X } from 'lucide-react'
+import {
+  faFileImport,
+  faLaptop,
+  faMagnifyingGlass,
+  faPaperPlane,
+  faPen,
+  faPlus,
+  faUserCheck,
+  faUserPlus,
+  faUsers,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons'
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import { useEffect, useMemo, useState } from 'react'
 import type { Translations } from '../i18n/translations'
 import type {
@@ -66,7 +78,6 @@ export function MembersView({
   const [editingMember, setEditingMember] = useState<Member | null>(null)
   const [isFormOpen, setIsFormOpen] = useState(false)
 
-  // Quick inline editors
   const [editingDueId, setEditingDueId] = useState<string | null>(null)
   const [quickDueInput, setQuickDueInput] = useState('')
   const [editingWaId, setEditingWaId] = useState<string | null>(null)
@@ -88,6 +99,7 @@ export function MembersView({
       active: members.filter((m) => m.status === 'active').length,
       leave: members.filter((m) => m.status === 'leave').length,
       graduated: members.filter((m) => m.status === 'graduated').length,
+      devices: members.reduce((sum, m) => sum + m.devices.length, 0),
     }),
     [members],
   )
@@ -150,20 +162,64 @@ export function MembersView({
   }
 
   return (
-    <div className="space-y-5">
-      {/* Mobile summary strip */}
-      {membersSummary && (
-        <p className="px-1 text-xs font-semibold text-[#475569] sm:hidden dark:text-[#B3B4BD]">
-          {membersSummary}
-        </p>
-      )}
+    <div className="space-y-3.5 pb-28 lg:space-y-4 lg:pb-10">
+      {/* Top 3 Riviera Summary Cards: Total, Aktif, Perangkat */}
+      <section
+        aria-label={language === 'en' ? 'Member metrics overview' : 'Ringkasan metrik anggota'}
+        className="grid grid-cols-3 gap-2 sm:gap-3"
+      >
+        <div className="ns-card-riviera flex flex-col justify-between rounded-[20px] p-3.5 sm:p-4">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="truncate text-[11px] font-medium text-[#0B3D91] sm:text-xs dark:text-[#00A3D9]">
+              {t.members.statTotalMembers}
+            </span>
+            <span className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-white/85 text-[#0B3D91] sm:inline-flex dark:bg-[#0E2038] dark:text-[#00A3D9]">
+              <FontAwesomeIcon icon={faUsers} className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+          </div>
+          <p className="font-display mt-2 text-2xl leading-none font-black tabular-nums text-[#07152A] sm:text-3xl dark:text-white">
+            {counts.all}
+          </p>
+        </div>
 
-      {/* Search & Filter Pills Toolbar (clean, zero destructive slider in primary view) */}
-      <section className="ns-card flex flex-col gap-3 rounded-[22px] p-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-4">
+        <div className="ns-card-riviera flex flex-col justify-between rounded-[20px] p-3.5 sm:p-4">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="truncate text-[11px] font-medium text-[#059669] sm:text-xs dark:text-[#10B981]">
+              {t.members.active}
+            </span>
+            <span className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-white/85 text-[#059669] sm:inline-flex dark:bg-[#0E2038] dark:text-[#10B981]">
+              <FontAwesomeIcon icon={faUserCheck} className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+          </div>
+          <p className="font-display mt-2 text-2xl leading-none font-black tabular-nums text-[#07152A] sm:text-3xl dark:text-white">
+            {counts.active}
+          </p>
+        </div>
+
+        <div className="ns-card-riviera flex flex-col justify-between rounded-[20px] p-3.5 sm:p-4">
+          <div className="flex items-center justify-between gap-1.5">
+            <span className="truncate text-[11px] font-medium text-[#1F6AA6] sm:text-xs dark:text-[#00A3D9]">
+              {language === 'en' ? 'Devices' : 'Perangkat'}
+            </span>
+            <span className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-white/85 text-[#1F6AA6] sm:inline-flex dark:bg-[#0E2038] dark:text-[#00A3D9]">
+              <FontAwesomeIcon icon={faLaptop} className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+          </div>
+          <p className="font-display mt-2 text-2xl leading-none font-black tabular-nums text-[#07152A] sm:text-3xl dark:text-white">
+            {counts.devices}
+          </p>
+        </div>
+      </section>
+
+      {membersSummary && <span className="sr-only">{membersSummary}</span>}
+
+      {/* Floating Search & Filter Toolbar Directly on Canvas */}
+      <section className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex w-full items-center gap-2 sm:max-w-sm sm:flex-1">
           <div className="relative flex-1">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#475569] dark:text-[#B3B4BD]"
+            <FontAwesomeIcon
+              icon={faMagnifyingGlass}
+              className="pointer-events-none absolute top-1/2 left-3.5 h-3.5 w-3.5 -translate-y-1/2 text-[#475569] dark:text-[#94A3B8]"
               aria-hidden="true"
             />
             <input
@@ -173,12 +229,12 @@ export function MembersView({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={t.members.searchPlaceholder}
               aria-label={t.members.searchPlaceholder}
-              className="ns-well min-h-11 w-full rounded-xl py-2 pr-9 pl-10 text-xs font-semibold text-[#141619] placeholder:text-[#475569] sm:min-h-10 dark:text-white dark:placeholder:text-[#94A3B8]"
+              className="h-10 w-full rounded-xl border border-[#07152A]/[0.08] bg-white pr-8 pl-9 text-xs font-normal text-[#07152A] placeholder:text-[#64748B] dark:border-[#85CED1]/[0.12] dark:bg-[#0E2038] dark:text-white dark:placeholder:text-[#94A3B8]"
             />
             {!searchQuery && (
               <kbd
                 aria-hidden="true"
-                className="font-mono-tech pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded border border-[#141619]/12 bg-white px-1.5 py-0.5 text-[10px] font-semibold text-[#475569] sm:inline-flex dark:border-white/12 dark:bg-[#1D2028] dark:text-[#94A3B8]"
+                className="font-mono-tech pointer-events-none absolute top-1/2 right-2.5 hidden -translate-y-1/2 rounded border border-[#07152A]/10 bg-[#F4F7FA] px-1.5 py-0.5 text-[10px] text-[#475569] sm:inline-flex dark:border-[#85CED1]/15 dark:bg-[#07152A] dark:text-[#94A3B8]"
               >
                 /
               </kbd>
@@ -188,10 +244,10 @@ export function MembersView({
           <button
             type="button"
             onClick={onOpenImport}
-            className="ns-press inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full border border-[#141619]/10 bg-white px-3.5 text-xs font-bold text-[#141619] sm:hidden dark:border-white/12 dark:bg-[#141619] dark:text-white"
+            className="ns-press inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-[#07152A]/10 bg-white px-3.5 text-xs font-medium text-[#07152A] sm:hidden dark:border-[#85CED1]/15 dark:bg-[#0E2038] dark:text-white"
           >
-            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Import</span>
+            <FontAwesomeIcon icon={faFileImport} className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t.dashboard.quickImportShort}</span>
           </button>
         </div>
 
@@ -215,56 +271,56 @@ export function MembersView({
                 type="button"
                 aria-pressed={selected}
                 onClick={() => setStatusFilter(item.id)}
-                className={`ns-press inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-bold tabular-nums whitespace-nowrap sm:min-h-9 ${
+                className={`ns-press inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-xs tabular-nums whitespace-nowrap transition-colors ${
                   selected
-                    ? 'bg-[#141619] text-white dark:bg-white dark:text-[#141619]'
-                    : 'bg-[#EFF1F5] text-[#475569] hover:bg-[#E2E5EC] hover:text-[#141619] dark:bg-[#151821] dark:text-[#B3B4BD] dark:hover:bg-[#272B36] dark:hover:text-white'
+                    ? 'bg-[#07152A] font-semibold text-white dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A]'
+                    : 'border border-[#07152A]/[0.07] bg-white font-medium text-[#475569] hover:text-[#07152A] dark:border-[#85CED1]/[0.10] dark:bg-[#0E2038] dark:text-[#94A3B8] dark:hover:text-white'
                 }`}
               >
                 <span>{item.label}</span>
-                <span className="opacity-80">{item.count}</span>
+                <span className="opacity-75">{item.count}</span>
               </button>
             )
           })}
         </div>
       </section>
 
-      {/* Member Cards Bento Grid (Zero Avatars, 2-col at 1280px, 3-col at 2xl) */}
+      {/* Compact Member Cards Grid (100% Avatar-Free, Delete Inside Edit Modal) */}
       {members.length === 0 ? (
-        <section className="ns-card rounded-[24px] px-6 py-14 text-center">
-          <h2 className="text-lg font-extrabold text-[#141619] dark:text-white">
+        <section className="ns-card rounded-[20px] px-5 py-12 text-center">
+          <h2 className="font-display text-2xl font-extrabold text-[#07152A] dark:text-white">
             {t.members.emptyTitle}
           </h2>
-          <p className="mx-auto mt-1.5 max-w-md text-xs leading-relaxed text-[#475569] dark:text-[#B3B4BD]">
+          <p className="mx-auto mt-1 max-w-md text-xs leading-relaxed font-normal text-[#475569] dark:text-[#94A3B8]">
             {t.members.emptyDesc}
           </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-2.5">
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
             <button
               type="button"
               onClick={openAddModal}
-              className="ns-press inline-flex min-h-11 items-center gap-2 rounded-full bg-[#141619] px-5 text-xs font-bold text-white hover:bg-[#232730] dark:bg-white dark:text-[#141619]"
+              className="ns-press inline-flex min-h-10 items-center gap-1.5 rounded-full bg-[#07152A] px-5 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
             >
-              <UserPlus className="h-4 w-4" aria-hidden="true" />
+              <FontAwesomeIcon icon={faUserPlus} className="h-3.5 w-3.5" aria-hidden="true" />
               {t.dashboard.addManual}
             </button>
             <button
               type="button"
               onClick={onOpenImport}
-              className="ns-press inline-flex min-h-11 items-center gap-2 rounded-full border border-[#141619]/12 bg-white px-5 text-xs font-bold text-[#141619] hover:bg-[#F4F5F7] dark:border-white/15 dark:bg-[#141619] dark:text-white"
+              className="ns-press inline-flex min-h-10 items-center gap-1.5 rounded-full border border-[#07152A]/12 bg-white px-5 text-xs font-medium text-[#07152A] hover:bg-[#EEF6FF] dark:border-[#85CED1]/16 dark:bg-[#0E2038] dark:text-white dark:hover:bg-[#122846]"
             >
-              <Upload className="h-4 w-4" aria-hidden="true" />
+              <FontAwesomeIcon icon={faFileImport} className="h-3.5 w-3.5" aria-hidden="true" />
               {t.dashboard.importFile}
             </button>
           </div>
         </section>
       ) : filteredMembers.length === 0 ? (
-        <section className="ns-card rounded-[24px] px-6 py-12 text-center text-sm font-medium text-[#475569] dark:text-[#B3B4BD]">
+        <section className="ns-card rounded-[20px] px-5 py-10 text-center text-sm font-normal text-[#475569] dark:text-[#94A3B8]">
           {t.members.emptyFilter}
         </section>
       ) : (
         <section
           aria-label={language === 'en' ? 'Member cards list' : 'Daftar kartu anggota'}
-          className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:grid-cols-3"
+          className="grid grid-cols-1 gap-2.5 md:grid-cols-2 2xl:grid-cols-3"
         >
           {filteredMembers.map((member) => {
             const effectiveDue = getEffectiveDueDay(member, settings.defaultDueDay)
@@ -302,17 +358,17 @@ export function MembersView({
             return (
               <article
                 key={member.id}
-                className="ns-card flex flex-col justify-between rounded-[24px] p-5"
+                className="ns-card flex flex-col justify-between rounded-[20px] p-4"
               >
                 <div>
-                  {/* Card Top: Full Name (2-line clamp, zero single-line truncation) + Quiet Default (badge only for leave/graduated) */}
-                  <div className="flex items-start justify-between gap-3">
+                  {/* Darker Grotesque 800 Name (line-clamp-2) + Status Badge ONLY for Cuti / Selesai */}
+                  <div className="flex items-start justify-between gap-2.5">
                     <div className="min-w-0">
-                      <h2 className="line-clamp-2 text-[17px] leading-snug font-bold tracking-[-0.02em] text-[#141619] lg:text-[18.5px] dark:text-white">
+                      <h2 className="font-display line-clamp-2 text-[19px] leading-[1.08] font-extrabold text-[#07152A] dark:text-white">
                         {member.fullName}
                       </h2>
                       {institution && (
-                        <p className="mt-0.5 truncate text-[12px] font-medium text-[#475569] dark:text-[#B3B4BD]">
+                        <p className="mt-0.5 truncate text-xs font-normal text-[#475569] dark:text-[#94A3B8]">
                           {institution}
                         </p>
                       )}
@@ -320,16 +376,16 @@ export function MembersView({
 
                     {member.status !== 'active' && (
                       <span
-                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-bold ${
+                        className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold ${
                           member.status === 'leave'
-                            ? 'bg-[#FFFBEB] text-[#92400E] dark:bg-[#2B2415] dark:text-[#FBBF24]'
-                            : 'bg-[#EFF1F5] text-[#475569] dark:bg-[#252A35] dark:text-[#CBD5E1]'
+                            ? 'bg-[#D97706]/12 text-[#B45309] dark:bg-[#FBBF24]/15 dark:text-[#FBBF24]'
+                            : 'bg-[#EEF6FF] text-[#475569] dark:bg-[#0A1A30] dark:text-[#94A3B8]'
                         }`}
                       >
                         <span
                           aria-hidden="true"
                           className={`h-1.5 w-1.5 rounded-full ${
-                            member.status === 'leave' ? 'bg-[#F59E0B]' : 'bg-[#64748B]'
+                            member.status === 'leave' ? 'bg-[#D97706] dark:bg-[#FBBF24]' : 'bg-[#64748B]'
                           }`}
                         />
                         {statusLabels[member.status]}
@@ -337,10 +393,10 @@ export function MembersView({
                     )}
                   </div>
 
-                  {/* Contact Mono Chip & Due Day Chip */}
-                  <div className="mt-3.5 flex flex-wrap items-center gap-2">
+                  {/* Quick Editable Contact & Due Day Chips */}
+                  <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                     {isEditingWa ? (
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1">
                         <input
                           type="tel"
                           value={quickWaInput}
@@ -355,12 +411,12 @@ export function MembersView({
                               setEditingWaId(null)
                             }
                           }}
-                          className="ns-well h-9 w-36 rounded-lg px-2.5 font-mono-tech text-xs text-[#141619] dark:text-white"
+                          className="ns-well h-8 w-32 rounded-lg px-2.5 font-mono-tech text-xs text-[#07152A] dark:text-white"
                         />
                         <button
                           type="button"
                           onClick={() => void saveQuickWa(member.id)}
-                          className="ns-press h-9 rounded-lg bg-[#0A21C0] px-3 text-xs font-bold text-white dark:bg-[#2563EB]"
+                          className="ns-press h-8 rounded-lg bg-[#07152A] px-2.5 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A]"
                         >
                           OK
                         </button>
@@ -368,9 +424,9 @@ export function MembersView({
                           type="button"
                           onClick={() => setEditingWaId(null)}
                           aria-label={t.header.cancel}
-                          className="h-9 rounded-lg border border-[#141619]/12 px-2 text-xs font-semibold text-[#475569] dark:border-white/12 dark:text-[#B3B4BD]"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#07152A]/12 text-[#475569] dark:border-[#85CED1]/15 dark:text-[#94A3B8]"
                         >
-                          <X className="h-3.5 w-3.5" aria-hidden="true" />
+                          <FontAwesomeIcon icon={faXmark} className="h-3 w-3" aria-hidden="true" />
                         </button>
                       </div>
                     ) : member.whatsapp ? (
@@ -380,7 +436,7 @@ export function MembersView({
                           setEditingWaId(member.id)
                           setQuickWaInput(member.whatsapp)
                         }}
-                        className="ns-well font-mono-tech inline-flex min-h-8 items-center rounded-md px-2.5 py-1 text-[11.5px] text-[#141619] hover:bg-[#E2E5EC] dark:text-white dark:hover:bg-[#272B36]"
+                        className="ns-well font-mono-tech inline-flex min-h-7 items-center rounded-lg px-2 py-0.5 text-[11px] text-[#07152A] hover:bg-[#DCEAF9] dark:text-white dark:hover:bg-[#122846]"
                       >
                         {formatWaDisplay(member.whatsapp)}
                       </button>
@@ -391,14 +447,14 @@ export function MembersView({
                           setEditingWaId(member.id)
                           setQuickWaInput('')
                         }}
-                        className="inline-flex min-h-8 items-center rounded-md border border-dashed border-[#141619]/15 px-2.5 py-1 text-[11.5px] font-semibold text-[#475569] transition-colors hover:border-[#141619]/30 hover:text-[#141619] dark:border-white/15 dark:text-[#94A3B8] dark:hover:border-white/30 dark:hover:text-white"
+                        className="inline-flex min-h-7 items-center rounded-lg border border-dashed border-[#07152A]/15 px-2 py-0.5 text-[11px] font-medium text-[#475569] hover:border-[#0B3D91]/35 hover:text-[#07152A] dark:border-[#85CED1]/20 dark:text-[#94A3B8] dark:hover:text-white"
                       >
                         {t.dashboard.addWaGhost}
                       </button>
                     )}
 
                     {member.status === 'leave' ? (
-                      <span className="ns-well inline-flex min-h-8 items-center rounded-md px-2.5 py-1 text-[11.5px] font-semibold text-[#475569] dark:text-[#B3B4BD]">
+                      <span className="ns-well inline-flex min-h-7 items-center rounded-lg px-2 py-0.5 text-[11px] font-medium text-[#475569] dark:text-[#94A3B8]">
                         {t.members.pausedOnLeave}
                       </span>
                     ) : isEditingDue ? (
@@ -419,19 +475,19 @@ export function MembersView({
                               setEditingDueId(null)
                             }
                           }}
-                          className="ns-well h-9 w-16 rounded-lg px-2 font-mono-tech text-xs text-[#141619] dark:text-white"
+                          className="ns-well h-8 w-16 rounded-lg px-2 font-mono-tech text-xs text-[#07152A] dark:text-white"
                         />
                         <button
                           type="button"
                           onClick={() => void saveQuickDue(member.id)}
-                          className="ns-press h-9 rounded-lg bg-[#0A21C0] px-2.5 text-xs font-bold text-white dark:bg-[#2563EB]"
+                          className="ns-press h-8 rounded-lg bg-[#07152A] px-2.5 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A]"
                         >
                           OK
                         </button>
                         <button
                           type="button"
                           onClick={() => void saveQuickDue(member.id, true)}
-                          className="h-9 rounded-lg border border-[#141619]/12 px-2.5 text-[11px] font-semibold text-[#475569] dark:border-white/12 dark:text-[#B3B4BD]"
+                          className="h-8 rounded-lg border border-[#07152A]/12 px-2 text-[11px] font-medium text-[#475569] dark:border-[#85CED1]/15 dark:text-[#94A3B8]"
                         >
                           Def
                         </button>
@@ -443,10 +499,10 @@ export function MembersView({
                           setEditingDueId(member.id)
                           setQuickDueInput(member.customDueDay ? String(member.customDueDay) : '')
                         }}
-                        className={`inline-flex min-h-8 items-center rounded-md px-2.5 py-1 text-[11.5px] font-bold transition-colors ${
+                        className={`inline-flex min-h-7 items-center rounded-lg px-2 py-0.5 text-[11px] font-medium transition-colors ${
                           effectiveDue.isCustom
-                            ? 'bg-[#EEF2FF] text-[#0A21C0] hover:bg-[#E0E7FF] dark:bg-[#1E2952] dark:text-[#93C5FD]'
-                            : 'ns-well text-[#475569] hover:bg-[#E2E5EC] dark:text-[#CBD5E1] dark:hover:bg-[#272B36]'
+                            ? 'bg-[#E6ECFB] text-[#0B3D91] hover:bg-[#D5E1FA] dark:bg-[#122846] dark:text-[#00A3D9]'
+                            : 'ns-well text-[#475569] hover:bg-[#DCEAF9] dark:text-[#CBD5E1] dark:hover:bg-[#122846]'
                         }`}
                       >
                         {effectiveDue.isCustom
@@ -456,59 +512,54 @@ export function MembersView({
                     )}
                   </div>
 
-                  {/* Devices & MAC Address Section (compact 1-line when empty) */}
-                  <div className="mt-3.5 border-t border-[#141619]/[0.06] pt-3 dark:border-white/[0.08]">
+                  {/* Technical Riviera Device Chips */}
+                  <div className="mt-3 border-t border-[#07152A]/[0.07] pt-2.5 dark:border-[#85CED1]/[0.10]">
                     {member.devices.length === 0 ? (
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-medium text-[#475569] dark:text-[#94A3B8]">
+                        <span className="text-xs font-normal text-[#475569] dark:text-[#94A3B8]">
                           {t.members.noDevicesCompact}
                         </span>
                         <button
                           type="button"
                           onClick={() => openEditModal(member)}
-                          className="ns-press inline-flex min-h-8 items-center gap-1 rounded-md px-2 text-xs font-bold text-[#0A21C0] hover:bg-[#EEF2FF] dark:text-[#60A5FA] dark:hover:bg-[#1E2952]"
+                          className="ns-press inline-flex min-h-7 items-center gap-1 rounded-lg bg-[#E6ECFB] px-2.5 py-0.5 text-[11px] font-medium text-[#0B3D91] hover:bg-[#D5E1FA] dark:bg-[#122846] dark:text-[#00A3D9]"
                         >
-                          <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                          <FontAwesomeIcon icon={faPlus} className="h-2.5 w-2.5" aria-hidden="true" />
                           <span>{t.members.addDeviceShort}</span>
                         </button>
                       </div>
                     ) : (
-                      <>
-                        <p className="text-[10.5px] font-bold tracking-[0.06em] text-[#475569] uppercase dark:text-[#B3B4BD]">
-                          {t.members.devicesHeader} ({member.devices.length})
-                        </p>
-                        <ul className="mt-2 space-y-1.5">
-                          {member.devices.map((dev, idx) => (
-                            <li
-                              key={idx}
-                              className="flex flex-wrap items-center justify-between gap-2 text-xs"
-                            >
-                              <span className="font-bold text-[#141619] dark:text-white">
-                                {dev.label ||
-                                  `${language === 'en' ? 'Device' : 'Perangkat'} ${idx + 1}`}
-                              </span>
-                              {dev.macAddress && (
-                                <code className="font-mono-tech rounded-md bg-[#EEF2FF] px-2 py-0.5 text-[11px] text-[#0A21C0] dark:bg-[#1E2952] dark:text-[#93C5FD]">
-                                  {dev.macAddress}
-                                </code>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      </>
+                      <div className="flex flex-wrap gap-1.5">
+                        {member.devices.map((dev, idx) => (
+                          <span
+                            key={idx}
+                            className="ns-card-riviera inline-flex max-w-full items-center gap-1.5 rounded-lg px-2 py-1 text-[11px]"
+                          >
+                            <span className="truncate font-medium text-[#07152A] dark:text-white">
+                              {dev.label ||
+                                `${language === 'en' ? 'Device' : 'Perangkat'} ${idx + 1}`}
+                            </span>
+                            {dev.macAddress && (
+                              <code className="font-mono-tech rounded bg-white/85 px-1.5 py-0.5 text-[10px] text-[#0B3D91] dark:bg-[#07152A]/75 dark:text-[#00A3D9]">
+                                {dev.macAddress}
+                              </code>
+                            )}
+                          </span>
+                        ))}
+                      </div>
                     )}
                   </div>
                 </div>
 
-                {/* Card Footer: Clean Edit & Chat WA (Delete lives inside Edit modal) */}
-                <div className="mt-4 flex items-center justify-end gap-2 pt-2">
+                {/* Compact Footer: Edit (Delete Inside Modal) + Chat WA */}
+                <div className="mt-3 flex items-center justify-end gap-2 border-t border-[#07152A]/[0.06] pt-2.5 dark:border-[#85CED1]/[0.08]">
                   <button
                     type="button"
                     onClick={() => openEditModal(member)}
-                    aria-label={`Edit ${member.fullName}`}
-                    className="ns-press inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#141619]/10 bg-[#EFF1F5] text-[#141619] hover:bg-[#E2E5EC] sm:h-10 sm:w-10 dark:border-white/12 dark:bg-[#151821] dark:text-white dark:hover:bg-[#272B36]"
+                    className="ns-press inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#07152A]/10 bg-[#EEF6FF] px-3.5 text-xs font-medium text-[#07152A] hover:bg-[#DCEAF9] dark:border-[#85CED1]/15 dark:bg-[#0A1A30] dark:text-white dark:hover:bg-[#122846]"
                   >
-                    <Pencil className="h-4 w-4" aria-hidden="true" />
+                    <FontAwesomeIcon icon={faPen} className="h-3 w-3" aria-hidden="true" />
+                    <span>Edit</span>
                   </button>
 
                   {waUrl ? (
@@ -517,9 +568,10 @@ export function MembersView({
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={(e) => handleExternalLinkClick(e, waUrl)}
-                      className="ns-press inline-flex h-11 items-center justify-center rounded-full bg-[#141619] px-5 text-xs font-bold text-white hover:bg-[#232730] sm:h-10 dark:bg-white dark:text-[#141619] dark:hover:bg-[#E2E8F0]"
+                      className="ns-press inline-flex min-h-9 items-center justify-center gap-1.5 rounded-full bg-[#07152A] px-4 text-xs font-semibold text-white hover:bg-[#0B3D91] dark:bg-[#00A3D9] dark:font-bold dark:text-[#07152A] dark:hover:bg-[#38BDF8]"
                     >
-                      {t.members.chatWa}
+                      <FontAwesomeIcon icon={faPaperPlane} className="h-3 w-3" aria-hidden="true" />
+                      <span>{t.members.chatWa}</span>
                     </a>
                   ) : (
                     <button
@@ -528,7 +580,7 @@ export function MembersView({
                         setEditingWaId(member.id)
                         setQuickWaInput('')
                       }}
-                      className="ns-press inline-flex h-11 items-center justify-center rounded-full border border-[#141619]/15 bg-white px-4 text-xs font-bold text-[#141619] hover:bg-[#EFF1F5] sm:h-10 dark:border-white/15 dark:bg-[#151821] dark:text-white dark:hover:bg-[#272B36]"
+                      className="ns-press inline-flex min-h-9 items-center justify-center rounded-full px-3 text-xs font-medium text-[#475569] hover:bg-[#EEF6FF] hover:text-[#07152A] dark:text-[#94A3B8] dark:hover:bg-[#122846] dark:hover:text-white"
                     >
                       {t.members.fillWa}
                     </button>
